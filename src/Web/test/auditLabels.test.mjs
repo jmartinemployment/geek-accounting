@@ -186,10 +186,10 @@ test('record names: business and personal wording', () => {
 });
 
 test('actor labels by kind', () => {
-  assert.equal(auditActorLabel({ actorKind: 'staff', actorName: 'Sam' }), 'AccountGo support');
+  assert.equal(auditActorLabel({ actorKind: 'staff', actorName: 'Sam' }), 'Geek Accounting support');
   assert.equal(auditActorLabel({ actorKind: 'job', actorName: null }), 'Automatic');
   assert.equal(auditActorLabel({ actorKind: 'system' }), 'System');
-  assert.equal(auditActorLabel({ actorKind: 'STAFF' }), 'AccountGo support');
+  assert.equal(auditActorLabel({ actorKind: 'STAFF' }), 'Geek Accounting support');
   assert.equal(auditActorLabel({ actorKind: 'user', actorName: 'Ana Cruz' }), 'Ana Cruz');
   assert.equal(auditActorLabel({ actorKind: 'user', actorName: '  ' }), 'Unknown user');
   assert.equal(auditActorLabel({ actorKind: 'user' }), 'Unknown user');

@@ -130,15 +130,15 @@ namespace Api.Service
             await _userManager.SetAuthenticationTokenAsync(user, TokenProvider, TokenPurpose, payloadJson);
 
             // Send Email Dispatch — keep the live OTP out of the subject (lock-screen / gateway / log leakage).
-            var emailSubject = "Your AccountGo sign-in verification code";
+            var emailSubject = "Your Geek Accounting sign-in verification code";
             var emailBody = $@"
 <div style=""font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #ffffff;"">
   <div style=""text-align: center; margin-bottom: 24px;"">
-    <h2 style=""color: #0f172a; margin: 0; font-size: 24px; font-weight: 700;"">AccountGo&trade;</h2>
+    <h2 style=""color: #0f172a; margin: 0; font-size: 24px; font-weight: 700;"">Geek Accounting</h2>
     <p style=""color: #64748b; font-size: 14px; margin-top: 4px;"">Passwordless Sign-In Verification</p>
   </div>
   <p style=""color: #334155; font-size: 15px; line-height: 1.5;"">Hello,</p>
-  <p style=""color: #334155; font-size: 15px; line-height: 1.5;"">Here is your single-use sign-in verification code. Enter this code to access your AccountGo workspace:</p>
+  <p style=""color: #334155; font-size: 15px; line-height: 1.5;"">Here is your single-use sign-in verification code. Enter this code to access your Geek Accounting workspace:</p>
   <div style=""text-align: center; margin: 32px 0;"">
     <div style=""display: inline-block; font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #1e3a8a; background-color: #f1f5f9; padding: 16px 28px; border-radius: 8px; border: 1px dashed #cbd5e1;"">
       {code}
@@ -152,7 +152,7 @@ namespace Api.Service
                 To = user.Email ?? normalizedEmail,
                 Subject = emailSubject,
                 Html = emailBody,
-                FromName = "AccountGo Security",
+                FromName = MailFromName(),
                 FromEmail = _configuration["AUTH_EMAIL_FROM"] ?? _configuration["Email:AuthFrom"] ?? "auth@accountgo.dev",
                 ReplyTo = _configuration["SUPPORT_EMAIL"] ?? _configuration["Email:SupportAddress"] ?? "support@accountgo.dev"
             };
@@ -194,7 +194,7 @@ namespace Api.Service
             await _userManager.SetAuthenticationTokenAsync(user, TokenProvider, TokenPurpose, payloadJson);
 
             // Send Welcome Email Dispatch — keep the live OTP out of the subject (lock-screen / gateway / log leakage).
-            var emailSubject = "Welcome to AccountGo — verify your email";
+            var emailSubject = "Welcome to Geek Accounting — verify your email";
             var orgText = !string.IsNullOrWhiteSpace(organizationName)
                 ? $"<p style=\"color: #334155; font-size: 15px; line-height: 1.5;\">Your workspace <strong>{System.Net.WebUtility.HtmlEncode(organizationName)}</strong> has been created and is ready for you.</p>"
                 : string.Empty;
@@ -202,18 +202,18 @@ namespace Api.Service
             var emailBody = $@"
 <div style=""font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 28px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;"">
   <div style=""text-align: center; margin-bottom: 24px;"">
-    <h2 style=""color: #0f172a; margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.5px;"">AccountGo&trade;</h2>
+    <h2 style=""color: #0f172a; margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.5px;"">Geek Accounting</h2>
     <p style=""color: #64748b; font-size: 14px; margin-top: 4px;"">Welcome to your financial accounting workspace</p>
   </div>
   <p style=""color: #334155; font-size: 15px; line-height: 1.5;"">Hello {System.Net.WebUtility.HtmlEncode(firstName)},</p>
-  <p style=""color: #334155; font-size: 15px; line-height: 1.5;"">Thank you for joining AccountGo. Please enter this 6-digit verification code to confirm your email and activate your account:</p>
+  <p style=""color: #334155; font-size: 15px; line-height: 1.5;"">Thank you for joining Geek Accounting. Please enter this 6-digit verification code to confirm your email and activate your account:</p>
   {orgText}
   <div style=""text-align: center; margin: 32px 0;"">
     <div style=""display: inline-block; font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #1e3a8a; background-color: #f1f5f9; padding: 16px 28px; border-radius: 8px; border: 1px dashed #cbd5e1;"">
       {code}
     </div>
   </div>
-  <p style=""color: #64748b; font-size: 13px; line-height: 1.4;"">This single-use code will expire in <strong>5 minutes</strong>. If you did not create an account on AccountGo, please disregard this email.</p>
+  <p style=""color: #64748b; font-size: 13px; line-height: 1.4;"">This single-use code will expire in <strong>5 minutes</strong>. If you did not create an account on Geek Accounting, please disregard this email.</p>
 </div>";
 
             var message = new EmailMessage
@@ -221,7 +221,7 @@ namespace Api.Service
                 To = normalizedEmail,
                 Subject = emailSubject,
                 Html = emailBody,
-                FromName = "AccountGo",
+                FromName = MailFromName(),
                 FromEmail = _configuration["SECURITY_EMAIL_FROM"] ?? _configuration["Email:SecurityFrom"] ?? "security@accountgo.dev",
                 ReplyTo = _configuration["SUPPORT_EMAIL"] ?? _configuration["Email:SupportAddress"] ?? "support@accountgo.dev"
             };
@@ -399,6 +399,11 @@ namespace Api.Service
                 _logger.LogDebug(ex, "Security audit write failed for auth.otp.locked.");
             }
         }
+
+        private string MailFromName() =>
+            _configuration["RESEND_FROM_NAME"]
+            ?? _configuration["Email:FromName"]
+            ?? "Geek Accounting";
 
         private string ComputeHmac(string input)
         {

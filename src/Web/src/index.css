@@ -2,7 +2,8 @@
 @custom-variant dark (&:where([data-scheme="dark"], [data-scheme="dark"] *));
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   /* Semantic Theme Tokens mapped to CSS variables for instant whitelabeling */
@@ -47,8 +48,90 @@
   --bg-muted: var(--bg-subtle);
 }
 
-/* ── 1. Default & AccountGo Emerald Theme ─────────────────────── */
+/* ── 1. Default Geek @ Your Spot (style guide) ────────────────── */
 :root,
+[data-theme="geek"][data-scheme="dark"] {
+  --bg-canvas: #0B162A;
+  --bg-surface: #023059;
+  --bg-surface-hover: #024059;
+  --bg-subtle: #0B162A;
+  --bg-sidebar: #0B162A;
+  --bg-header: #0B162A;
+  --text-main: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --text-muted: rgba(255, 255, 255, 0.55);
+  --brand-primary: #C83803;
+  --brand-hover: #8C4E2A;
+  --brand-text: #ffffff;
+  --brand-subtle: rgba(200, 56, 3, 0.16);
+  --brand-ring: rgba(200, 56, 3, 0.40);
+  --accent: #C83803;
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --shadow-ambient: rgba(0, 0, 0, 0.45);
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+[data-theme="geek"][data-scheme="light"] {
+  --bg-canvas: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f4f6f8;
+  --bg-subtle: #f4f6f8;
+  --bg-sidebar: #0B162A;
+  --bg-header: #ffffff;
+  --text-main: #0B162A;
+  --text-secondary: #023059;
+  --text-muted: #025E73;
+  --brand-primary: #C83803;
+  --brand-hover: #8C4E2A;
+  --brand-text: #ffffff;
+  --brand-subtle: rgba(200, 56, 3, 0.10);
+  --brand-ring: rgba(200, 56, 3, 0.25);
+  --accent: #023059;
+  --border-subtle: rgba(11, 22, 42, 0.14);
+  --shadow-ambient: rgba(11, 22, 42, 0.08);
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+[data-theme="geek"] h1,
+[data-theme="geek"] h2,
+[data-theme="geek"] h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+[data-theme="geek"] .btn-primary {
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* Solid navy chrome — no frosted slate overlay on the style-guide navy. */
+[data-theme="geek"] aside {
+  background-color: #0B162A;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-theme="geek"][data-scheme="light"] aside {
+  color: #ffffff;
+  --text-main: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --text-muted: rgba(255, 255, 255, 0.55);
+  --bg-subtle: #023059;
+  --bg-surface-hover: #023059;
+  --border-subtle: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="geek"][data-scheme="dark"] header.no-print {
+  background-color: #0B162A;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ── 1b. Geek Accounting Emerald ────────────────────────────────────── */
 [data-theme="accountgo"][data-scheme="dark"] {
   --bg-canvas: #080b12;
   --bg-surface: #0f172a;
@@ -66,6 +149,7 @@
   --brand-ring: rgba(16, 185, 129, 0.35);
   --accent: #38bdf8;
   --shadow-ambient: rgba(0, 0, 0, 0.45);
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   color-scheme: dark;
 }
 

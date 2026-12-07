@@ -648,7 +648,7 @@ namespace Api.Data.Migrations.ApiDb
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(3)
                         .HasColumnType("nvarchar(3)")
-                        .HasDefaultValue("PHP");
+                        .HasDefaultValue("USD");
 
                     b.Property<int>("EntityType")
                         .ValueGeneratedOnAdd()
@@ -742,6 +742,21 @@ namespace Api.Data.Migrations.ApiDb
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)")
                         .HasDefaultValue("UTC");
+
+                    b.Property<string>("WhitelabelJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("WhitelabelLogo")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("WhitelabelLogoContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("WhitelabelLogoRevision")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.HasKey("Id");
 

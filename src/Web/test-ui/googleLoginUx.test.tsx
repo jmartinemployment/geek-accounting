@@ -72,9 +72,9 @@ describe('Google Sign-In UX (U1 - U9)', () => {
     });
 
     // Email OTP form is visible and usable
-    const emailInput = screen.getByLabelText(/work email/i);
+    const emailInput = screen.getByLabelText(/^email$/i);
     expect(emailInput).toBeTruthy();
-    const submitBtn = screen.getByRole('button', { name: /send verification code/i });
+    const submitBtn = screen.getByRole('button', { name: /^sign in$/i });
     expect(submitBtn).toBeTruthy();
 
     const termsCheckbox = screen.getByRole('checkbox');
@@ -236,7 +236,7 @@ describe('Google Sign-In UX (U1 - U9)', () => {
     };
 
     // 1. account_not_found -> switches to signup on click
-    await testErrorCode('account_not_found', /no accountgo account uses/i, /create an account/i);
+    await testErrorCode('account_not_found', /no geek accounting account uses/i, /create an account/i);
 
     // 2. account_linking_required -> email signin action
     await testErrorCode('account_linking_required', /google can't confirm this address for us/i, /sign in with email/i);
@@ -499,7 +499,7 @@ describe('Google Sign-In UX (U1 - U9)', () => {
     fireEvent.click(screen.getByRole('button', { name: /cancel mfa/i }));
     await waitFor(() => {
       expect(screen.queryByTestId('mfa-challenge')).toBeNull();
-      expect(screen.getByLabelText(/work email/i)).toBeTruthy();
+      expect(screen.getByLabelText(/^email$/i)).toBeTruthy();
     });
     unmount();
 
@@ -545,7 +545,7 @@ describe('Google Sign-In UX (U1 - U9)', () => {
     fireEvent.click(screen.getByRole('button', { name: /cancel enroll/i }));
     await waitFor(() => {
       expect(screen.queryByTestId('mfa-enroll')).toBeNull();
-      expect(screen.getByLabelText(/work email/i)).toBeTruthy();
+      expect(screen.getByLabelText(/^email$/i)).toBeTruthy();
     });
   });
 });

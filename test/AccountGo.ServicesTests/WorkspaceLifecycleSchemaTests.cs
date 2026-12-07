@@ -85,7 +85,7 @@ namespace AccountGo.ServicesTests
                     SqliteSchemaUpgrader.Upgrade(connection);
                     SqliteSchemaUpgrader.Upgrade(connection);
                     command.CommandText = "SELECT Currency FROM CompanySetting WHERE CompanyId=1";
-                    Assert.Equal("PHP", command.ExecuteScalar());
+                    Assert.Equal("USD", command.ExecuteScalar());
                     command.CommandText = "SELECT Name FROM Company WHERE Id=1 AND DeletedAt IS NULL";
                     Assert.Equal("Financial Solutions Inc.", command.ExecuteScalar());
                     command.CommandText = "SELECT COUNT(*) FROM Company";

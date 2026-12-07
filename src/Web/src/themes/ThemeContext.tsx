@@ -13,6 +13,8 @@ import {
   isSchemeId,
   nextTheme,
   nextScheme,
+  applyThemeCssVars,
+  applyThemeFonts,
 } from './index';
 import { WhitelabelConfig } from '../types';
 
@@ -68,12 +70,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setTenantWhitelabelState(config ?? null);
   }, []);
 
-  // Active theme: tenant whitelabel theme if specified, otherwise user preference
+  // Palette follows the user (localStorage). Workspace themeId is a first-visit default only.
   const theme: ThemeId = useMemo(() => {
+    if (userTheme) return userTheme;
     if (tenantWhitelabel?.themeId && isThemeId(tenantWhitelabel.themeId)) {
       return tenantWhitelabel.themeId;
     }
-    return userTheme;
+    return DEFAULT_THEME;
   }, [tenantWhitelabel, userTheme]);
 
   // Active scheme: tenant default if specified and user hasn't overridden, or user preference
@@ -108,18 +111,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     root.dataset.theme = theme;
     root.dataset.scheme = resolvedScheme;
     root.style.colorScheme = resolvedScheme;
+    applyThemeCssVars(root, colors);
+    applyThemeFonts(root, theme);
 
-    // Apply custom brand primary override if tenant provides one
+    // Workspace accent overlay on top of the selected palette
     if (tenantWhitelabel?.primaryColor) {
       root.style.setProperty('--brand-primary', tenantWhitelabel.primaryColor);
       root.style.setProperty('--brand-hover', tenantWhitelabel.primaryColor);
       root.style.setProperty('--brand-subtle', `${tenantWhitelabel.primaryColor}1a`);
       root.style.setProperty('--brand-ring', `${tenantWhitelabel.primaryColor}40`);
-    } else {
-      root.style.removeProperty('--brand-primary');
-      root.style.removeProperty('--brand-hover');
-      root.style.removeProperty('--brand-subtle');
-      root.style.removeProperty('--brand-ring');
     }
 
     // Dynamic browser chrome meta theme-color

@@ -51,7 +51,7 @@ public sealed class MultiTenancyPhase3AuditBaselineTests : MultiTenancyPhase3Tes
         using (var response = await Send(HttpMethod.Post, "/api/auth/send-otp", new { email = "phase3-owner@example.com" }, token: "", scoped: false))
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var otpMessage = _emails.Messages.Last(m =>
-            string.Equals(m.Subject, "Your AccountGo sign-in verification code", StringComparison.Ordinal));
+            string.Equals(m.Subject, "Your Geek Accounting sign-in verification code", StringComparison.Ordinal));
         var otp = System.Text.RegularExpressions.Regex.Match(otpMessage.Html ?? string.Empty, @"letter-spacing:\s*8px[^>]*>\s*(\d{6})\s*<").Groups[1].Value;
         using (var response = await Send(HttpMethod.Post, "/api/auth/verify-otp", new { email = "phase3-owner@example.com", otp }, token: "", scoped: false))
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);

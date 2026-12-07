@@ -647,7 +647,7 @@ namespace Api.Data.Migrations.Postgres.ApiDb
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)")
-                        .HasDefaultValue("PHP");
+                        .HasDefaultValue("USD");
 
                     b.Property<int>("EntityType")
                         .ValueGeneratedOnAdd()
@@ -741,6 +741,21 @@ namespace Api.Data.Migrations.Postgres.ApiDb
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
                         .HasDefaultValue("UTC");
+
+                    b.Property<string>("WhitelabelJson")
+                        .HasColumnType("text");
+
+                    b.Property<byte[]>("WhitelabelLogo")
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("WhitelabelLogoContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("WhitelabelLogoRevision")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.HasKey("Id");
 

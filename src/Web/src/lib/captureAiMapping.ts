@@ -18,7 +18,7 @@ export interface CaptureAiMappingSettings {
 }
 
 export const AI_DISCLOSURE_URL = 'https://www.accountgo.dev/legal/ai-disclosure/';
-export const AI_MAPPING_CONSENT_TEXT = 'Text from your scanned documents is sent to AccountGo Assistant to improve field reading.';
+export const AI_MAPPING_CONSENT_TEXT = 'Text from your scanned documents is sent to Geek Accounting Assistant to improve field reading.';
 
 /**
  * The setting is shown when the host offers it, and also when support turned it off for this workspace, so the owner sees why instead of
@@ -33,7 +33,7 @@ export function isCaptureAiMappingVisible(settings: CaptureAiMappingSettings | n
 export function describeUnavailableReason(reason: CaptureAiMappingUnavailableReason | null): string {
   switch (reason) {
     case 'turned_off_by_support':
-      return 'AI field reading has been turned off for this workspace by AccountGo support.';
+      return 'AI field reading has been turned off for this workspace by Geek Accounting support.';
     case 'cap_not_set':
       return 'AI field reading is not available right now.';
     case 'plan':

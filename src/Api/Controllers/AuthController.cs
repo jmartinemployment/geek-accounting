@@ -29,7 +29,7 @@ namespace Api.Controllers
     [Core.Tenancy.TenantFree]
     [ApiController]
     [Route("api/[controller]")]
-    public class AuthController : BaseController
+    public partial class AuthController : BaseController
     {
         private const string RefreshCookieName = "accountgo_refresh_token";
 
@@ -308,7 +308,7 @@ namespace Api.Controllers
                 {
                     "account_not_found" => NotFound(CreateProblemDetails(
                         "Account Not Found",
-                        $"No AccountGo account uses {identity.Email}.",
+                        $"No Geek Accounting account uses {identity.Email}.",
                         StatusCodes.Status404NotFound,
                         "account_not_found",
                         new Dictionary<string, object?> { ["email"] = identity.Email })),
@@ -705,12 +705,8 @@ namespace Api.Controllers
 
             if (string.IsNullOrWhiteSpace(rawRefreshToken))
             {
-                return Unauthorized(new ProblemDetails
-                {
-                    Title = "Unauthorized",
-                    Detail = "No refresh token provided.",
-                    Status = StatusCodes.Status401Unauthorized
-                });
+                // 200 so the login page's boot refresh is not a console 401 when nobody is signed in.
+                return Ok(new { status = "anonymous" });
             }
 
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();

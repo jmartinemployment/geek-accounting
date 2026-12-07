@@ -237,3 +237,6 @@ scratch/
 .vscode/
 semantic-review/
 .worktrees/
+
+# Vercel CLI link for this machine
+.vercel

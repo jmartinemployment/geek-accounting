@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { Loader2 } from 'lucide-react';
 import { ServiceStatusCard } from './ServiceStatusOverlay';
+import { GeekLogo } from './GeekLogo';
 import { getServiceStatus, subscribeServiceStatus, type ServiceStatusState } from '../lib/serviceStatus';
 
 export const ProtectedRoute: React.FC = () => {
@@ -35,12 +36,8 @@ export const ProtectedRoute: React.FC = () => {
       <div className="flex h-dvh w-screen items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-main)] transition-colors duration-200">
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--brand-primary)]/10 ring-1 ring-[var(--brand-ring)] flex items-center justify-center shadow-2xl shadow-[var(--brand-primary)]/20 animate-pulse">
-              <img
-                src="/accountgo-mark.svg"
-                alt="AccountGo"
-                className="w-10 h-10 rounded-xl"
-              />
+            <div className="h-16 px-4 rounded-2xl bg-[var(--brand-primary)]/10 ring-1 ring-[var(--brand-ring)] flex items-center justify-center shadow-2xl shadow-[var(--brand-primary)]/20 animate-pulse">
+              <GeekLogo className="h-9 w-auto" />
             </div>
             <div className="absolute -bottom-1 -right-1">
               <Loader2 className="w-5 h-5 text-[var(--brand-primary)] animate-spin" />
@@ -51,7 +48,7 @@ export const ProtectedRoute: React.FC = () => {
               Verifying Session
             </span>
             <span className="text-xs text-[var(--text-muted)] text-center max-w-xs" role="status">
-              Signing you in to AccountGo...
+              Signing you in to Geek Accounting...
             </span>
           </div>
         </div>

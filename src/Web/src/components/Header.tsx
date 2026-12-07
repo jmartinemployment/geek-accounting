@@ -15,6 +15,7 @@ import {
 import { OrgDetails, SidebarMode } from '../types';
 import { useAssistant } from '../assistant';
 import { IncomingActivity } from './IncomingActivity';
+import { WorkspaceBrandMark } from './WorkspaceBrandMark';
 
 // Not wired up yet: hidden until quick search and notifications have something behind them.
 const SHOW_QUICK_SEARCH = false;
@@ -86,12 +87,12 @@ export const Header: React.FC<HeaderProps> = ({
         <Link
           to={`/org/${currentOrg.slug}/dashboard`}
           className="md:hidden flex items-center shrink-0 group focus:outline-none min-h-[44px] items-center"
-          aria-label="AccountGo Dashboard"
+          aria-label="Geek Accounting Dashboard"
         >
-          <img
-            src="/accountgo-mark.svg"
-            alt="AccountGo"
-            className="w-7 h-7 rounded-lg shadow-sm group-hover:scale-105 transition-transform"
+          <WorkspaceBrandMark
+            logoUrl={currentOrg.whitelabel?.logoUrl}
+            brandName={currentOrg.whitelabel?.brandName || 'Geek Accounting'}
+            className="h-7 w-auto max-w-[8rem] object-contain"
           />
         </Link>
 
@@ -126,9 +127,9 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={handleInstallClick}
-            aria-label="Install AccountGo as an application"
+            aria-label="Install Geek Accounting as an application"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--brand-subtle)] hover:opacity-90 text-[var(--brand-primary)] text-xs font-semibold transition-all shadow-sm active:scale-95"
-            title="Install AccountGo as an application"
+            title="Install Geek Accounting as an application"
           >
             <Download className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Install App</span>
@@ -166,7 +167,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         )}
 
-        {/* AccountGo Assistant */}
+        {/* Geek Accounting Assistant */}
         <button
           type="button"
           onClick={toggleAssistant}
@@ -175,9 +176,9 @@ export const Header: React.FC<HeaderProps> = ({
               ? 'text-[var(--brand-primary)] bg-[var(--brand-subtle)]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]'
           }`}
-          aria-label={isAssistantOpen ? 'Close AccountGo Assistant' : 'Open AccountGo Assistant'}
+          aria-label={isAssistantOpen ? 'Close Geek Accounting Assistant' : 'Open Geek Accounting Assistant'}
           aria-pressed={isAssistantOpen}
-          title="AccountGo Assistant"
+          title="Geek Accounting Assistant"
         >
           <Sparkles className="w-4 h-4" />
         </button>

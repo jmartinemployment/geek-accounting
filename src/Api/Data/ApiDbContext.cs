@@ -526,7 +526,7 @@ namespace Api.Data
                 .IsRequired()
                 .HasMaxLength(32)
                 .HasDefaultValue(CompanyActivationStates.Active);
-            builder.Entity<CompanySetting>().Property(s => s.Currency).IsRequired().HasMaxLength(3).HasDefaultValue("PHP");
+            builder.Entity<CompanySetting>().Property(s => s.Currency).IsRequired().HasMaxLength(3).HasDefaultValue("USD");
             // Sentinel 0: these enums start at 1, so 0 is never a real value (clears EF 20601).
             builder.Entity<CompanySetting>().Property(s => s.AccountingBasis).HasDefaultValue(AccountingBasis.Accrual).HasSentinel((AccountingBasis)0);
             builder.Entity<CompanySetting>().Property(s => s.ReportingFramework).HasDefaultValue(ReportingFramework.IfrsForSmes).HasSentinel((ReportingFramework)0);
@@ -601,6 +601,8 @@ namespace Api.Data
                 .HasDefaultValue(SessionTimeoutPolicy.DefaultIdleMinutes)
                 .HasSentinel(0);
             builder.Entity<CompanySetting>().Property(s => s.Timezone).IsRequired().HasMaxLength(50).HasDefaultValue("UTC");
+            builder.Entity<CompanySetting>().Property(s => s.WhitelabelLogoContentType).HasMaxLength(100);
+            builder.Entity<CompanySetting>().Property(s => s.WhitelabelLogoRevision).HasDefaultValue(0);
             builder.Entity<CompanyCloseState>().HasIndex(s => s.CompanyId).IsUnique();
             builder.Entity<YearEndCloseRun>().HasIndex(r => new { r.CompanyId, r.FinancialYearId, r.AttemptNo }).IsUnique();
             builder.Entity<YearEndCloseEvidence>().HasIndex(e => e.YearEndCloseRunId).IsUnique();

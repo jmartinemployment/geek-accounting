@@ -311,7 +311,7 @@ namespace Api.Data.Schema
                     new[] { "Company", "DeletedAt", "TEXT NULL" },
                     new[] { "Company", "AccessBootstrapAvailable", "INTEGER NOT NULL DEFAULT 0" },
                     new[] { "AspNetUsers", "DeletedAt", "TEXT NULL" },
-                    new[] { "CompanySetting", "Currency", "TEXT NOT NULL DEFAULT 'PHP'" },
+                    new[] { "CompanySetting", "Currency", "TEXT NOT NULL DEFAULT 'USD'" },
                     new[] { "CompanySetting", "ReportingFramework", "INTEGER NOT NULL DEFAULT 1" },
                     new[] { "CompanySetting", "TaxRegime", "INTEGER NOT NULL DEFAULT 0" },
                     new[] { "CompanySetting", "FiscalYearPattern", "INTEGER NOT NULL DEFAULT 1" },
@@ -443,7 +443,11 @@ namespace Api.Data.Schema
                     new[] { "BankStatementLine", "DraftBillId", "INTEGER NULL" },
                     // D1 0042_statement_other_income.sql (#436 I5)
                     new[] { "SalesInvoiceHeader", "Origin", "INTEGER NULL" },
-                    new[] { "Customer", "IsSystem", "INTEGER NOT NULL DEFAULT 0" }
+                    new[] { "Customer", "IsSystem", "INTEGER NOT NULL DEFAULT 0" },
+                    new[] { "CompanySetting", "WhitelabelJson", "TEXT NULL" },
+                    new[] { "CompanySetting", "WhitelabelLogo", "BLOB NULL" },
+                    new[] { "CompanySetting", "WhitelabelLogoContentType", "TEXT NULL" },
+                    new[] { "CompanySetting", "WhitelabelLogoRevision", "INTEGER NOT NULL DEFAULT 0" }
                 };
                 var added = new HashSet<string>();
                 foreach (var column in columns)

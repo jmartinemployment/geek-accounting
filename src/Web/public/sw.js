@@ -7,7 +7,7 @@
  * - API requests (/api/*): Network-only, never cached, bypassing SW cache.
  */
 
-const APP_CACHE_VERSION = 'accountgo-v1';
+const APP_CACHE_VERSION = 'geek-accounting-v2';
 const SHELL_CACHE = `${APP_CACHE_VERSION}-shell`;
 const ASSET_CACHE = `${APP_CACHE_VERSION}-assets`;
 const OFFLINE_URL = '/offline.html';
@@ -16,8 +16,9 @@ const MAX_ASSET_ENTRIES = 100;
 const PRECACHE_ASSETS = [
   OFFLINE_URL,
   '/manifest.webmanifest',
-  '/favicon.svg',
-  '/accountgo-mark.svg',
+  '/favicon.ico',
+  '/geek-logo.svg',
+  '/geek-logo-white.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
 ];

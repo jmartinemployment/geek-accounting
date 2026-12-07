@@ -10,9 +10,9 @@ import { MemoryRouter } from 'react-router-dom';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-test('global page title in index.html is AccountGo - Invoicing & Accounting for Small Businesses', () => {
+test('global page title in index.html is Geek Accounting - Invoicing & Accounting for Small Businesses', () => {
   const html = readFileSync(resolve(__dirname, '../index.html'), 'utf-8');
-  assert.match(html, /<title>AccountGo - Invoicing & Accounting for Small Businesses<\/title>/);
+  assert.match(html, /<title>Geek Accounting - Invoicing & Accounting for Small Businesses<\/title>/);
 });
 
 test('Login page includes privacy and terms acceptance checkbox and excludes edge resilience note', async () => {

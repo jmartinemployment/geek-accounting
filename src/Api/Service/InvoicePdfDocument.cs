@@ -27,7 +27,7 @@ namespace Api.Service
             _logo = resolved.Logo;
         }
 
-        private string SellerName => string.IsNullOrWhiteSpace(_invoice.Seller.Name) ? "AccountGo" : _invoice.Seller.Name;
+        private string SellerName => string.IsNullOrWhiteSpace(_invoice.Seller.Name) ? "Geek Accounting" : _invoice.Seller.Name;
 
         public string InvoiceNumber => InvoiceFormat.Number(_invoice);
 
@@ -36,7 +36,7 @@ namespace Api.Service
             Title = $"Invoice {InvoiceNumber}",
             Author = SellerName,
             Subject = $"Invoice {InvoiceNumber} for {_invoice.CustomerName}",
-            Creator = "AccountGo",
+            Creator = "Geek Accounting",
         };
 
         public DocumentSettings GetSettings() => DocumentSettings.Default;
@@ -320,7 +320,7 @@ namespace Api.Service
                     {
                         text.DefaultTextStyle(style => style.FontSize(7.5f).FontColor(InvoicePdfAppearance.AttributionColor));
                         text.Span("Powered by ");
-                        text.Span("AccountGo").SemiBold();
+                        text.Span("Geek Accounting").SemiBold();
                     });
                 }
             });

@@ -14,7 +14,7 @@ export const NotFound: React.FC = () => {
         </div>
         <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-main)] mb-2">Page Not Found</h1>
         <p className="text-xs sm:text-sm text-[var(--text-muted)] mb-6 leading-relaxed">
-          The requested URL path does not exist in the AccountGo multi-tenant system.
+          The requested URL path does not exist in the Geek Accounting multi-tenant system.
         </p>
 
         <div className="flex flex-col gap-2.5">

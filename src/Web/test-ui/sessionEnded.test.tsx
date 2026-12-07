@@ -140,7 +140,7 @@ describe('a session that ends because the refresh failed', () => {
       await act(async () => { await auth.authFetch('/api/Sales/Invoices'); });
 
       expect(await screen.findByTestId('login')).toBeTruthy();
-      expect(screen.getByTestId('notice').textContent).toBe("We couldn't reach AccountGo to keep you signed in. Sign in again to continue. Anything you hadn't saved wasn't kept.");
+      expect(screen.getByTestId('notice').textContent).toBe("We couldn't reach Geek Accounting to keep you signed in. Sign in again to continue. Anything you hadn't saved wasn't kept.");
       expect(screen.getByTestId('notice').textContent).not.toContain('session ended');
     } finally {
       vi.useRealTimers();

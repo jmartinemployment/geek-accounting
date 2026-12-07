@@ -929,7 +929,7 @@ namespace AccountGo.BackendTests.Security
         private string OtpCodeFor(string email)
         {
             var message = _emails.Messages.Last(m =>
-                string.Equals(m.Subject, "Welcome to AccountGo — verify your email", StringComparison.Ordinal)
+                string.Equals(m.Subject, "Welcome to Geek Accounting — verify your email", StringComparison.Ordinal)
                 && string.Equals(m.To, email, StringComparison.OrdinalIgnoreCase));
             // Match the letter-spaced OTP block — body CSS also contains 6-digit hex colors like #334155.
             var code = Regex.Match(message.Html ?? string.Empty, @"letter-spacing:\s*8px[^>]*>\s*(\d{6})\s*<").Groups[1].Value;

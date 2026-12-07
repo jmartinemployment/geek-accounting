@@ -271,7 +271,7 @@ namespace Services.Administration
             return new TenantSubscriptionDto
             {
                 CompanyId = company.Id,
-                CompanyName = company.Name ?? "AccountGo Organization",
+                CompanyName = company.Name ?? "Geek Accounting Organization",
                 Slug = company.Slug ?? $"org-{company.Id}",
                 Plan = resolved.Key,
                 SubscriptionStatus = company.SubscriptionStatus ?? "active",

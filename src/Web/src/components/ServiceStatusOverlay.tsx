@@ -5,6 +5,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, Loader2, RefreshCw, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import { GeekLogo } from './GeekLogo';
 import {
   type ServiceUnavailableCode,
   type ServiceStatusState,
@@ -29,13 +30,13 @@ export function getServiceStatusCopy(
   switch (code) {
     case 'SERVICE_UPDATING':
       return {
-        title: 'AccountGo is being updated',
+        title: 'Geek Accounting is being updated',
         body: "We're installing a new version. This usually takes a minute or two. Your data is safe and you'll stay signed in. This page will continue on its own.",
       };
     case 'SERVICE_STARTING':
       return {
-        title: 'AccountGo is starting up',
-        body: "It's been quiet for a while, so AccountGo is waking up. This can take a minute or two. You'll stay signed in.",
+        title: 'Geek Accounting is starting up',
+        body: "It's been quiet for a while, so Geek Accounting is waking up. This can take a minute or two. You'll stay signed in.",
       };
     case 'SERVICE_MAINTENANCE': {
       let expectedUntil: string | undefined;
@@ -48,21 +49,21 @@ export function getServiceStatusCopy(
         } catch {}
       }
       return {
-        title: 'AccountGo is down for scheduled maintenance',
+        title: 'Geek Accounting is down for scheduled maintenance',
         body: message?.trim() ? message.trim() : "We're doing planned maintenance and will be back shortly.",
         expectedUntil,
       };
     }
     case 'SERVICE_INTERRUPTED':
       return {
-        title: 'AccountGo is restarting',
-        body: 'AccountGo restarted while handling a request. It will be back in a moment.',
+        title: 'Geek Accounting is restarting',
+        body: 'Geek Accounting restarted while handling a request. It will be back in a moment.',
       };
     case 'SERVICE_UNREACHABLE':
     case 'SERVICE_MISCONFIGURED':
     default:
       return {
-        title: "We can't reach AccountGo right now",
+        title: "We can't reach Geek Accounting right now",
         body: "We'll keep trying. If this continues, check your connection.",
       };
   }
@@ -112,12 +113,8 @@ export const ServiceStatusCard: React.FC<ServiceStatusCardProps> = ({
       className="relative w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl flex flex-col items-center gap-4 text-center transition-all duration-200"
     >
       <div className="relative">
-        <div className="w-16 h-16 rounded-2xl bg-[var(--brand-primary)]/10 ring-1 ring-[var(--brand-ring)] flex items-center justify-center shadow-lg shadow-[var(--brand-primary)]/10 animate-pulse">
-          <img
-            src="/accountgo-mark.svg"
-            alt="AccountGo"
-            className="w-10 h-10 rounded-xl"
-          />
+        <div className="h-16 px-4 rounded-2xl bg-[var(--brand-primary)]/10 ring-1 ring-[var(--brand-ring)] flex items-center justify-center shadow-lg shadow-[var(--brand-primary)]/10 animate-pulse">
+          <GeekLogo className="h-9 w-auto" />
         </div>
         <div className="absolute -bottom-1 -right-1">
           <Loader2 className="w-5 h-5 text-[var(--brand-primary)] animate-spin" />
@@ -312,7 +309,7 @@ export const ServiceStatusOverlay: React.FC = () => {
             <div className="flex items-center gap-2 min-w-0">
               <AlertCircle className="w-4 h-4 shrink-0 text-[var(--brand-primary)]" />
               <span className="truncate">
-                AccountGo is unavailable — changes can't be saved yet.
+                Geek Accounting is unavailable — changes can't be saved yet.
               </span>
             </div>
             <button
@@ -350,7 +347,7 @@ export const ServiceStatusOverlay: React.FC = () => {
         >
           <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
           <div className="flex-1 leading-relaxed">
-            Something you tried to save while AccountGo was unavailable may not have been saved. Please check it before trying again.
+            Something you tried to save while Geek Accounting was unavailable may not have been saved. Please check it before trying again.
           </div>
           <button
             type="button"

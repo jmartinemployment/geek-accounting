@@ -86,7 +86,7 @@ function toEditableAssistantFields(
 /** Marks a field the optional field mapper filled in. It has text, not only colour. */
 const AiAssistedBadge: React.FC = () => (
   <span
-    title="Filled in by AccountGo Assistant from the text of this document. Check it against the original."
+    title="Filled in by Geek Accounting Assistant from the text of this document. Check it against the original."
     className="ml-1.5 inline-flex items-center rounded-full border border-violet-500/30 bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700 dark:text-violet-300"
   >
     AI-assisted
@@ -626,7 +626,7 @@ export const DocumentCapturePanel: React.FC<DocumentCapturePanelProps> = ({
           {capture.status === 'ready' && capture.aiMapping?.status === 'pending' && (
             <p role="status" className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              Improving with AccountGo Assistant…
+              Improving with Geek Accounting Assistant…
             </p>
           )}
 
@@ -801,7 +801,7 @@ export const DocumentCapturePanel: React.FC<DocumentCapturePanelProps> = ({
           {/* Reference-only & historical-import warning for sales-invoice captures */}
           {schemaSupported && isSalesKind(capture.kind) && (
             <div className="rounded-xl border border-sky-500/25 bg-sky-500/10 p-3 text-xs text-sky-900 dark:text-sky-200">
-              Sales capture creates a new draft from a reference document, not a historical import. The source invoice number is kept as a reference only and never replaces AccountGo invoice numbering.
+              Sales capture creates a new draft from a reference document, not a historical import. The source invoice number is kept as a reference only and never replaces Geek Accounting invoice numbering.
             </div>
           )}
 

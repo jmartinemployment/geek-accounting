@@ -197,6 +197,15 @@ export function isInvoiceLogoRoute(pathname: string): boolean {
   return raw === "/api/invoice-branding/logo" || canonical === "/api/invoice-branding/logo";
 }
 
+export function isWorkspaceBrandingLogoRoute(pathname: string): boolean {
+  const raw = pathname.split(/[?#]/)[0].replace(/\/+/g, "/").replace(/\/+$/, "").toLowerCase();
+  const canonical = canonicalizePath(pathname);
+  return (
+    raw === "/api/organizations/current/branding/logo" ||
+    canonical === "/api/organizations/current/branding/logo"
+  );
+}
+
 function canonicalSegments(pathname: string): string[] {
   return canonicalizePath(pathname).split("/").filter(Boolean);
 }
@@ -254,7 +263,7 @@ export function maxRequestBodyBytesForRoute(pathname: string, method?: string): 
       return undefined;
     }
   }
-  if (isInvoiceLogoRoute(pathname)) {
+  if (isInvoiceLogoRoute(pathname) || isWorkspaceBrandingLogoRoute(pathname)) {
     return MAX_LOGO_REQUEST_BYTES;
   }
   const m = method?.toUpperCase();

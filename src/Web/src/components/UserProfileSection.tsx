@@ -114,7 +114,7 @@ export const UserProfileSection: React.FC<UserProfileSectionProps> = ({
       >
         {/* User Avatar with Online Dot */}
         <div className="relative flex-shrink-0">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--brand-primary)] to-emerald-800 flex items-center justify-center font-bold text-xs text-[var(--brand-text)] shadow-sm ring-1 ring-[var(--brand-ring)]">
+          <div className="w-8 h-8 rounded-xl bg-[var(--brand-primary)] flex items-center justify-center font-bold text-xs text-[var(--brand-text)] shadow-sm ring-1 ring-[var(--brand-ring)]">
             {initials}
           </div>
           <span
@@ -152,7 +152,7 @@ export const UserProfileSection: React.FC<UserProfileSectionProps> = ({
         >
           {/* Header Info Card */}
           <div className="p-3 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--brand-primary)] to-emerald-800 flex items-center justify-center font-bold text-xs text-[var(--brand-text)] shadow-sm ring-1 ring-[var(--brand-ring)] flex-shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[var(--brand-primary)] flex items-center justify-center font-bold text-xs text-[var(--brand-text)] shadow-sm ring-1 ring-[var(--brand-ring)] flex-shrink-0">
               {initials}
             </div>
             <div className="flex-1 min-w-0">
@@ -231,7 +231,8 @@ export const UserProfileSection: React.FC<UserProfileSectionProps> = ({
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] px-0.5 mb-1.5">
                   <span>Theme</span>
                   <span className="text-[10px] font-medium text-[var(--text-main)] truncate max-w-[120px]">
-                    {THEMES.find((t) => t.id === theme)?.label.replace('AccountGo ', '')}
+                    {THEMES.find((t) => t.id === theme)?.shortLabel
+                      ?? THEMES.find((t) => t.id === theme)?.label.replace('Geek Accounting ', '')}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-1 px-0.5">

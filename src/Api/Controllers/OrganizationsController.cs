@@ -457,6 +457,9 @@ namespace Api.Controllers
                     s.Currency,
                     s.EntityType,
                     s.TaxRegime,
+                    s.WhitelabelJson,
+                    HasLogo = s.WhitelabelLogo != null && s.WhitelabelLogo.Length > 0,
+                    s.WhitelabelLogoRevision,
                     HasTaxRate = _db.Taxes.Any(t => t.Rate > 0)
                 })
                 .FirstOrDefault();
@@ -478,6 +481,7 @@ namespace Api.Controllers
                 entityType = settings?.EntityType.ToString(),
                 usesTax,
                 fiscalYearEnd = fiscalYear?.EndDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                whitelabel = DescribeWhitelabel(settings?.WhitelabelJson, settings?.HasLogo == true, settings?.WhitelabelLogoRevision ?? 0),
                 operatingPolicy = operating == null ? null : new
                 {
                     purpose = operating.Purpose.ToString(),
@@ -869,6 +873,7 @@ namespace Api.Controllers
         [HttpGet("current/business-profile")]
         public IActionResult GetBusinessProfile()
         {
+            Response.Headers.CacheControl = "private, no-store";
             return Ok(ToBusinessProfileModel(_db.CompanySettings.FirstOrDefault()));
         }
 
@@ -884,23 +889,14 @@ namespace Api.Controllers
             if (email != null && !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email))
                 return Problem(statusCode: 400, title: "Invalid business email");
 
-            var address = new PostalAddress
-            {
-                Line1 = Clean(request.Address?.Line1),
-                Line2 = Clean(request.Address?.Line2),
-                City = Clean(request.Address?.City),
-                Region = Clean(request.Address?.Region),
-                PostalCode = Clean(request.Address?.PostalCode),
-                CountryCode = Clean(request.Address?.CountryCode),
-            };
-
             var setting = GetOrCreateSetting();
             setting.LegalName = Clean(request.LegalName);
             setting.BusinessEmail = email;
             setting.BusinessPhone = Clean(request.BusinessPhone);
-            setting.BusinessAddress = address.IsEmpty ? null : address;
+            ApplyBusinessAddress(setting, request.Address);
             _db.SaveChanges();
 
+            Response.Headers.CacheControl = "private, no-store";
             return Ok(ToBusinessProfileModel(setting));
         }
 
@@ -1208,6 +1204,25 @@ namespace Api.Controllers
 
         private static string Clean(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
+        // BusinessAddress is a required owned type. Replacing or nulling the instance
+        // does not reliably persist; mutate the tracked object in place.
+        private static void ApplyBusinessAddress(CompanySetting setting, PostalAddressModel address)
+        {
+            var dest = setting.BusinessAddress;
+            if (dest == null)
+            {
+                dest = new PostalAddress();
+                setting.BusinessAddress = dest;
+            }
+
+            dest.Line1 = Clean(address?.Line1);
+            dest.Line2 = Clean(address?.Line2);
+            dest.City = Clean(address?.City);
+            dest.Region = Clean(address?.Region);
+            dest.PostalCode = Clean(address?.PostalCode);
+            dest.CountryCode = Clean(address?.CountryCode);
+        }
+
         private static BusinessProfileModel ToBusinessProfileModel(CompanySetting setting)
         {
             var address = setting?.BusinessAddress;
@@ -1286,6 +1301,20 @@ namespace Api.Controllers
                     accessProfileKey = initResult.AccessProfileKey,
                     journalWorkflow = initResult.JournalMode.ToString()
                 }
+            };
+        }
+
+        private static object DescribeWhitelabel(string whitelabelJson, bool hasLogo, int logoRevision)
+        {
+            var appearance = WorkspaceWhitelabel.Parse(whitelabelJson);
+            return new
+            {
+                themeId = appearance.ThemeId,
+                schemeId = appearance.SchemeId,
+                brandName = appearance.BrandName,
+                primaryColor = appearance.PrimaryColor,
+                hasLogo,
+                logoRevision
             };
         }
 

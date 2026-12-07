@@ -14,7 +14,7 @@ interface SendInvoiceDialogProps {
   cc?: string;
   /** The signed-in user, who receives a blind copy. */
   bcc?: string;
-  /** When the invoice was already emailed from AccountGo, so a second send is a follow-up. */
+  /** When the invoice was already emailed from Geek Accounting, so a second send is a follow-up. */
   lastSent?: { to: string; sentAt: string } | null;
   /**
    * Unpaid issued invoices can use the follow-up template. With a prior in-app email the follow-up
@@ -204,7 +204,7 @@ export const SendInvoiceDialog: React.FC<SendInvoiceDialogProps> = ({
               <span className="min-w-0 text-sm text-[var(--text-secondary)]">
                 <span className="font-medium text-[var(--text-main)]">This is a follow-up</span>
                 <span className="block mt-0.5 text-xs text-[var(--text-muted)]">
-                  Use when the customer already received this invoice outside AccountGo.
+                  Use when the customer already received this invoice outside Geek Accounting.
                 </span>
               </span>
             </label>

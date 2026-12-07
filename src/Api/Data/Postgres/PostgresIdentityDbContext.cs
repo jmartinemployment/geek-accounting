@@ -22,6 +22,8 @@ namespace Api.Data.Postgres
         {
             base.OnModelCreating(builder);
             PostgresModelConventions.TranslateIndexFilters(builder);
+            // GeekOAuth already owns public."DataProtectionKeys" in the shared Supabase.
+            builder.Entity<Api.Data.DataProtectionKeyEntity>().ToTable("AccountGoDataProtectionKeys");
         }
     }
 }

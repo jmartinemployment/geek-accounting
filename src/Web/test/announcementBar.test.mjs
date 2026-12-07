@@ -98,7 +98,7 @@ test('mergeAnnouncementItems includes client:update-available even when billing 
   const updateAvailable = {
     id: 'client:update-available',
     severity: 'info',
-    message: 'A new version of AccountGo is available.',
+    message: 'A new version of Geek Accounting is available.',
     action: { label: 'Reload', href: '__reload__' },
     dismissible: false,
     clientOnly: true,

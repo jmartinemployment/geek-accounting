@@ -9,7 +9,7 @@ export function setAssistantAuthFetch(authFetch: AuthFetch): void {
 
 export async function assistantFetch(path: string, init?: RequestInit): Promise<Response> {
   if (!authFetchImpl) {
-    throw new Error('AccountGo Assistant: auth fetch is not ready');
+    throw new Error('Geek Accounting Assistant: auth fetch is not ready');
   }
   const url = path.startsWith('/api/') ? path : `/api${path.startsWith('/') ? path : `/${path}`}`;
   return authFetchImpl(url, init);
@@ -52,7 +52,7 @@ export async function assistantFetchStream(path: string, init?: RequestInit): Pr
     throw new Error(detail);
   }
   if (!res.body) {
-    throw new Error('AccountGo Assistant: missing response stream');
+    throw new Error('Geek Accounting Assistant: missing response stream');
   }
   return res.body;
 }

@@ -19,6 +19,7 @@ import { OrgDetails, UserProfile, SidebarMode, SubscriptionInfo, ModuleKey } fro
 import { canShowTaxNav } from '../lib/taxReport';
 import { OrgSwitcher } from './OrgSwitcher';
 import { UserProfileSection } from './UserProfileSection';
+import { WorkspaceBrandMark } from './WorkspaceBrandMark';
 
 interface SidebarProps {
   currentOrg: OrgDetails;
@@ -188,12 +189,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className={`flex items-center gap-3 group focus:outline-none min-w-0 ${
             isCollapsed && !isMobile ? 'justify-center' : ''
           }`}
-          title={isCollapsed && !isMobile ? (currentOrg.whitelabel?.brandName || 'AccountGo') : undefined}
+          title={isCollapsed && !isMobile ? (currentOrg.whitelabel?.brandName || 'Geek Accounting') : undefined}
         >
-          <img
-            src={currentOrg.whitelabel?.logoUrl || '/accountgo-mark.svg'}
-            alt={currentOrg.whitelabel?.brandName || 'AccountGo'}
-            className="w-8 h-8 rounded-lg shadow-md group-hover:scale-105 transition-transform shrink-0"
+          <WorkspaceBrandMark
+            logoUrl={currentOrg.whitelabel?.logoUrl}
+            brandName={currentOrg.whitelabel?.brandName || 'Geek Accounting'}
+            className="h-8 w-auto max-w-[10rem] object-contain shrink-0 group-hover:scale-105 transition-transform"
           />
           {(!isCollapsed || isMobile) && (
             <span className="font-bold text-base tracking-tight text-[var(--text-main)] truncate">
@@ -201,7 +202,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 currentOrg.whitelabel.brandName
               ) : (
                 <>
-                  Account<span className="text-[var(--brand-primary)]">Go</span>
+                  Geek <span className="text-[var(--brand-primary)]">Accounting</span>
                 </>
               )}
             </span>

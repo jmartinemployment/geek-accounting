@@ -1,0 +1,340 @@
+/* Sign-in and create-account: Geek @ Your Spot Style Guide
+   /Users/jeffmartin/development/geek-style-guide.html */
+.ag-auth-page {
+  --navy: #0b162a;
+  --panel: #132340;
+  --orange: #c83803;
+  --teak: #8c4e2a;
+  --ocean: #025e73;
+  --salsa: #8c2703;
+  --ink: #ffffff;
+  --soft: rgba(255, 255, 255, 0.72);
+  --line: rgba(255, 255, 255, 0.14);
+  --display: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy);
+  color: var(--ink);
+  color-scheme: dark;
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  -webkit-font-smoothing: antialiased;
+  padding: 1rem;
+}
+
+.ag-auth-page :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.ag-auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11, 22, 42, 0.86);
+  padding: 1.5rem;
+}
+
+.ag-auth-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--orange);
+  border-radius: 6px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+  max-width: 400px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 24px;
+}
+
+.ag-auth-card-center {
+  text-align: center;
+}
+
+.ag-auth-card-center .ag-auth-cancel {
+  display: inline-block;
+  margin-top: 1rem;
+}
+
+.ag-auth-title {
+  font-family: var(--display);
+  font-size: clamp(1.7rem, 6vw, 2rem);
+  font-weight: 800;
+  line-height: 0.95;
+  margin: 0 0 1rem;
+  color: var(--ink);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.375);
+}
+
+.ag-auth-hint {
+  color: var(--soft);
+  margin: 0 0 1.5rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.375);
+}
+
+.ag-auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.ag-auth-field label {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.ag-auth-field input[type="email"],
+.ag-auth-field input[type="password"],
+.ag-auth-field input[type="text"] {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  font-family: var(--body);
+  width: 100%;
+  outline: none;
+  background: var(--navy);
+  color: var(--ink);
+  transition: border-color 0.15s;
+}
+
+.ag-auth-field input:focus {
+  border-color: var(--orange);
+  box-shadow: none;
+}
+
+.ag-auth-checkbox {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 1rem;
+  color: var(--soft);
+}
+
+.ag-auth-checkbox input[type="checkbox"] {
+  accent-color: var(--orange);
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.ag-auth-checkbox a {
+  color: var(--orange);
+  font-weight: 700;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+.ag-auth-checkbox a:hover {
+  text-decoration: underline;
+}
+
+.ag-auth-button {
+  display: block;
+  width: 100%;
+  padding: 8px 16px;
+  background: var(--orange);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-family: var(--body);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: background-color 0.15s;
+}
+
+.ag-auth-button:hover:not(:disabled) {
+  background: var(--teak);
+}
+
+.ag-auth-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.ag-auth-error {
+  background: rgba(200, 56, 3, 0.18);
+  border: 1px solid var(--orange);
+  border-radius: 4px;
+  color: var(--ink);
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+
+.ag-auth-success {
+  background: rgba(2, 94, 115, 0.45);
+  border: 1px solid var(--ocean);
+  border-radius: 4px;
+  color: var(--ink);
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+
+.ag-auth-footer {
+  margin-top: 1.25rem;
+  text-align: center;
+  font-size: 1rem;
+  color: var(--soft);
+}
+
+.ag-auth-footer a,
+.ag-auth-footer button,
+.ag-auth-cancel {
+  color: var(--orange);
+  font-weight: 700;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-shadow: none;
+}
+
+.ag-auth-footer a:hover,
+.ag-auth-footer button:hover,
+.ag-auth-cancel:hover {
+  text-decoration: underline;
+}
+
+.ag-auth-otp {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.ag-auth-otp input {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-align: center;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  padding: 0.5rem 0;
+  background: var(--navy);
+  color: var(--ink);
+}
+
+.ag-auth-otp input:focus {
+  border-color: var(--orange);
+  box-shadow: none;
+  outline: none;
+}
+
+.ag-auth-turnstile {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.ag-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--soft);
+  font-size: 1rem;
+  margin: 0 0 1rem;
+}
+
+.ag-auth-divider::before,
+.ag-auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--orange);
+}
+
+.ag-auth-google {
+  margin-bottom: 1rem;
+}
+
+.ag-auth-geek {
+  margin-bottom: 1rem;
+}
+
+.ag-auth-geek-button {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--orange);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.ag-auth-geek-button:hover,
+.ag-auth-geek-button:focus-visible {
+  background: #8c2703;
+  color: #fff;
+}
+
+.ag-auth-google button:disabled {
+  width: 100%;
+  padding: 8px 16px;
+  background: var(--navy);
+  color: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 500;
+  font-family: var(--body);
+  opacity: 0.7;
+}
+
+.ag-auth-google [role="tooltip"] {
+  background: var(--navy);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.ag-auth-expiry {
+  float: right;
+  font-weight: 400;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.ag-auth-expiry-expired {
+  color: var(--orange);
+}
+
+.ag-auth-field label strong,
+.ag-auth-hint strong {
+  color: var(--ink);
+  font-weight: 700;
+  word-break: break-all;
+  text-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-auth-button,
+  .ag-auth-field input {
+    transition: none;
+  }
+}
+
+.ag-auth-logo {
+  height: 3rem;
+  width: auto;
+}

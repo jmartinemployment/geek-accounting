@@ -53,7 +53,7 @@ type AssistantProviderProps = {
 /**
  * App-wide open/close state for the assistant side panel. Lives above Header and
  * ChatProvider so the header button can toggle the panel. On open, collapses the
- * AccountGo sidebar (P0) and restores the prior mode on close.
+ * Geek Accounting sidebar (P0) and restores the prior mode on close.
  */
 export function AssistantProvider({
   children,

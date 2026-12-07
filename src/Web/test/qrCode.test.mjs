@@ -4,7 +4,7 @@ import jsQR from 'jsqr';
 import { createQrMatrix } from '../src/components/mfa/createQrMatrix.ts';
 
 const OTPAUTH_URL =
-  'otpauth://totp/AccountGo:user@example.com?secret=JBSWY3DPEHPK3PXP&issuer=AccountGo&digits=6';
+  'otpauth://totp/Geek Accounting:user@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Geek Accounting&digits=6';
 
 /** Rasterize a QR module matrix (with quiet zone) into ImageData for jsQR. */
 function matrixToImageData(matrix, { scale = 4, margin = 4 } = {}) {

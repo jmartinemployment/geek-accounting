@@ -1071,8 +1071,8 @@ namespace Api.Controllers
             var number = Api.Service.InvoiceFormat.Number(invoice);
 
             var sellerName = string.IsNullOrWhiteSpace(invoice.Seller.Name)
-                ? "AccountGo Billing"
-                : $"{invoice.Seller.Name} via AccountGo";
+                ? "Geek Accounting Billing"
+                : $"{invoice.Seller.Name} via Geek Accounting";
 
             var message = new Api.Service.EmailMessage
             {

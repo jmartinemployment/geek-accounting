@@ -47,7 +47,7 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
     const callbacksRef = useRef({ onVerify, onExpire, onError });
     callbacksRef.current = { onVerify, onExpire, onError };
 
-    const key = siteKey || import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAFnojelGMzCnEVtr';
+    const key = (siteKey || import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim();
 
     useImperativeHandle(
       ref,
@@ -66,6 +66,7 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
     );
 
     useEffect(() => {
+      if (!key) return;
       let isMounted = true;
       let checkTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -86,7 +87,7 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
             'error-callback': (err: any) => {
               if (isMounted) callbacksRef.current.onError?.(err);
             },
-            theme: 'auto',
+            theme: 'dark',
             // Managed widget: stay hidden unless Cloudflare asks for a challenge.
             appearance: 'interaction-only',
           });
@@ -120,6 +121,8 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
         }
       };
     }, [key, action]);
+
+    if (!key) return null;
 
     return (
       <div

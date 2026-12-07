@@ -1045,7 +1045,7 @@ describe('BillEdit & BillDetail document capture integration', () => {
       expect(screen.getByText('Set during draft entry')).toBeTruthy();
 
       const unpaidGuidance = screen.getByLabelText('Receipt settlement guidance');
-      expect(unpaidGuidance.textContent).toMatch(/unpaid in AccountGo/i);
+      expect(unpaidGuidance.textContent).toMatch(/unpaid in Geek Accounting/i);
       expect(unpaidGuidance.textContent).toMatch(/Pay bill/);
       expect(unpaidGuidance.textContent).toMatch(/Pay open bill/);
 

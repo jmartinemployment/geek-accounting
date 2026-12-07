@@ -108,6 +108,7 @@ namespace Api.Data.Seed
                 }
             };
 
+            var added = 0;
             foreach (var sample in samples)
             {
                 if (context.DonationInvoiceHeaders.Any(donation => donation.No == sample.No))
@@ -136,9 +137,11 @@ namespace Api.Data.Seed
                     Posted = false,
                     ModifiedBy = "seed"
                 });
+                added++;
             }
 
-            context.SaveChanges();
+            if (added > 0)
+                context.SaveChanges();
         }
     }
 }

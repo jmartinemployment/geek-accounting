@@ -202,7 +202,7 @@ export const DocumentDetailDialog: React.FC<Props> = ({ document: doc, orgSlug, 
               <div>
                 <dt className="font-semibold">Stored file SHA-256</dt>
                 <dd className="font-mono">{doc.storedSha256}</dd>
-                <dd>Matches the file AccountGo keeps and includes in &ldquo;Download all documents&rdquo;.</dd>
+                <dd>Matches the file Geek Accounting keeps and includes in &ldquo;Download all documents&rdquo;.</dd>
               </div>
               <div>
                 <dt className="font-semibold">Uploaded file SHA-256</dt>

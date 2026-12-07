@@ -82,5 +82,15 @@ namespace Core.Domain
         public SalesInvoiceSettings GetSalesInvoiceSettings() => SalesInvoiceSettings.FromJson(SalesInvoiceSettingsJson);
 
         public void SetSalesInvoiceSettings(SalesInvoiceSettings settings) => SalesInvoiceSettingsJson = settings.ToJson();
+
+        /// <summary>Workspace chrome branding: theme, scheme, brand name, accent color.</summary>
+        public string? WhitelabelJson { get; set; }
+
+        /// <summary>Workspace logo shown in the signed-in chrome. Distinct from invoice PDF branding.</summary>
+        public byte[]? WhitelabelLogo { get; set; }
+
+        public string? WhitelabelLogoContentType { get; set; }
+
+        public int WhitelabelLogoRevision { get; set; }
     }
 }

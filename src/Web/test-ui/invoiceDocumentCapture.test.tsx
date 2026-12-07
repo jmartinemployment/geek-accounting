@@ -292,7 +292,7 @@ describe('InvoiceEdit & InvoiceDetail document capture integration (PR 3)', () =
     expect(counters.getSaveCalls()).toBe(0);
   });
 
-  it('keeps source invoice number only in referenceNo and preserves AccountGo invoice numbering', async () => {
+  it('keeps source invoice number only in referenceNo and preserves Geek Accounting invoice numbering', async () => {
     setupInvoiceEditMocks(() => makeSalesCapture());
 
     renderWithRouter('/org/acme/sales/new');
@@ -300,7 +300,7 @@ describe('InvoiceEdit & InvoiceDetail document capture integration (PR 3)', () =
     await confirmUnrecordedSale();
 
     await waitFor(() => expect(screen.getByDisplayValue('EXT-INV-900')).toBeTruthy());
-    // AccountGo invoice number preview remains intact and invoiceNo input is not overwritten with EXT-INV-900
+    // Geek Accounting invoice number preview remains intact and invoiceNo input is not overwritten with EXT-INV-900
     expect(screen.getAllByText(/Next number: #INV-0042/i).length).toBeGreaterThan(0);
     expect((screen.getByLabelText('Invoice #') as HTMLInputElement).value).toBe('');
     const refInput = screen.getByDisplayValue('EXT-INV-900') as HTMLInputElement;

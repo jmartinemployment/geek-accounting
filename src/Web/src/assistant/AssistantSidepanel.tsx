@@ -34,7 +34,7 @@ function AssistantEmptyState() {
     <div style={{ textAlign: 'center', opacity: 0.95, padding: '0 1.25rem' }}>
       <Sparkles className="mx-auto mb-3 text-[var(--brand-primary)]" size={32} />
       <p style={{ fontWeight: 600, marginBottom: 4, fontSize: '1rem' }}>
-        Ask AccountGo Assistant
+        Ask Geek Accounting Assistant
       </p>
       <p
         className="px-4"
@@ -92,7 +92,7 @@ const ASSISTANT_PRIVACY_DETAIL =
   'addresses and phone numbers in it are sent as they appear. Text you type is sent as written.';
 
 /**
- * Chat panel content for AccountGo Assistant.
+ * Chat panel content for Geek Accounting Assistant.
  */
 export function AssistantSidepanel({ orgSlug: _orgSlug = '' }: { orgSlug?: string }) {
   const { close } = useAssistant();
@@ -108,7 +108,7 @@ export function AssistantSidepanel({ orgSlug: _orgSlug = '' }: { orgSlug?: strin
 
       <div className="flex-1 min-h-0">
         <ChatSidepanel
-          title="AccountGo Assistant"
+          title="Geek Accounting Assistant"
           subtitle="Your accounting AI sidekick"
           onClose={close}
           enableTools={false}

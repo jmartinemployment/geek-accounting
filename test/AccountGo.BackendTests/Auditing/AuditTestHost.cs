@@ -261,7 +261,7 @@ namespace AccountGo.BackendTests.Auditing
             var response = await Send(HttpMethod.Post, "/api/auth/send-otp", new { email }, scoped: false);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             var message = Emails.Messages.Skip(before).Last(m =>
-                string.Equals(m.Subject, "Your AccountGo sign-in verification code", StringComparison.Ordinal));
+                string.Equals(m.Subject, "Your Geek Accounting sign-in verification code", StringComparison.Ordinal));
             var match = Regex.Match(message.Html ?? string.Empty, @"letter-spacing:\s*8px[^>]*>\s*(\d{6})\s*<", RegexOptions.CultureInvariant);
             Assert.True(match.Success, "OTP code was not found in the delivered email body.");
             return match.Groups[1].Value;

@@ -1,6 +1,6 @@
 /*
  * ChatProvider renders <div data-chat-provider="ai-chat-sdk"> with no className prop.
- * That node is the flex child of the AccountGo content row and must fill it with a
+ * That node is the flex child of the Geek Accounting content row and must fill it with a
  * definite height so the SDK's height:100% chain resolves. Stretching inside the
  * fixed-height app shell gives that height without a viewport unit, so the row
  * stays below the notch strip and announcement bar instead of overflowing by them.

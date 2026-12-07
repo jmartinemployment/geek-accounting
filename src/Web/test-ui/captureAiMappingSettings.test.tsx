@@ -44,7 +44,7 @@ describe('AI field reading setting', () => {
     fireEvent.click(toggle);
 
     const dialog = await screen.findByRole('dialog');
-    expect(dialog.textContent).toContain('Text from your scanned documents is sent to AccountGo Assistant to improve field reading.');
+    expect(dialog.textContent).toContain('Text from your scanned documents is sent to Geek Accounting Assistant to improve field reading.');
     expect(dialog.textContent).toContain('Processed by Anter, our AI service provider.');
     expect(dialog.textContent).toContain('Bank-detail documents and your client and vendor list are never sent.');
     expect(screen.getByRole('link', { name: 'Read the AI disclosure' }).getAttribute('href')).toBe('https://www.accountgo.dev/legal/ai-disclosure/');
@@ -116,7 +116,7 @@ describe('AI field reading setting', () => {
     render(<CaptureAiMappingSettingsTab settings={{ ...base, available: false, unavailableReason: 'turned_off_by_support' }} update={vi.fn()} />);
 
     expect((screen.getByRole('switch') as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByRole('status').textContent).toContain('turned off for this workspace by AccountGo support');
+    expect(screen.getByRole('status').textContent).toContain('turned off for this workspace by Geek Accounting support');
   });
 
   it('asks the owner to agree again when the wording changed', () => {

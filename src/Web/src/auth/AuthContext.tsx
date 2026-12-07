@@ -13,6 +13,9 @@ import {
   reportServiceRestored,
   shouldRetry503,
 } from '../lib/serviceStatus';
+import { API_UNREACHABLE, readApiJson } from './readApiJson';
+
+export { API_UNREACHABLE, readApiJson };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -85,7 +88,7 @@ function describeDuration(ms: number): string {
 
 export function signedOutNotice(reason: SignOutReason, idleMs: number): string {
   if (reason === 'revoked') return "Your session ended. Sign in again to continue. Anything you hadn't saved wasn't kept.";
-  if (reason === 'unreachable') return "We couldn't reach AccountGo to keep you signed in. Sign in again to continue. Anything you hadn't saved wasn't kept.";
+  if (reason === 'unreachable') return "We couldn't reach Geek Accounting to keep you signed in. Sign in again to continue. Anything you hadn't saved wasn't kept.";
   return reason === 'idle'
     ? `You were signed out after ${describeDuration(idleMs)} of inactivity. Sign in to continue where you left off.`
     : 'For your security, your session reached its time limit. Sign in to continue where you left off.';
@@ -185,7 +188,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
           if (res?.ok) {
             reportServiceRestored();
-            const data: AuthResponse = await res.json();
+            const data = await res.json() as AuthResponse & { status?: string };
+            if (!data?.accessToken || data.status === 'anonymous') {
+              return null;
+            }
             lastRefreshedOrgSlugRef.current = orgSlug?.toLowerCase() ?? null;
             setAccessToken(data.accessToken);
             setUser(data.user);
@@ -260,11 +266,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }),
     });
 
-    const data = await res.json().catch(() => null);
+    const data = await readApiJson(res);
 
     if (!res.ok) {
       if (res.status === 429) {
         throw new Error('Too many sign-in code requests. Please wait a few minutes before trying again.');
+      }
+      if (res.status === 404) {
+        throw new Error(API_UNREACHABLE);
       }
       if (res.status === 503 || res.status === 504) {
         throw new Error(data?.detail || 'Service is starting up, please retry in a few seconds');
@@ -287,7 +296,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (turnstileToken) {
       headers['cf-turnstile-response'] = turnstileToken;
     }
-    const res = await fetch('/api/auth/signup', {
+    const res = await fetchWith503Retry('/api/auth/signup', {
       method: 'POST',
       headers,
       body: JSON.stringify({
@@ -302,11 +311,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }),
     });
 
-    const data = await res.json().catch(() => null);
+    const data = await readApiJson(res);
 
     if (!res.ok) {
       if (res.status === 429) {
         throw new Error('Too many requests. Please wait a few minutes before trying again.');
+      }
+      if (res.status === 404) {
+        throw new Error(API_UNREACHABLE);
       }
       if (res.status === 503 || res.status === 504) {
         throw new Error(data?.detail || 'Service is starting up, please retry in a few seconds');
@@ -342,9 +354,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       credentials: 'include',
     });
 
-    const data = await res.json().catch(() => null);
+    const data = await readApiJson(res);
 
     if (!res.ok) {
+      if (res.status === 404) {
+        throw new Error(API_UNREACHABLE);
+      }
       if (res.status === 503 || res.status === 504) {
         throw new Error(data?.detail || 'Service is starting up, please retry in a few seconds');
       }

@@ -15,7 +15,7 @@ public sealed class CliOAuthOptions
 
     public string ClientId { get; set; } = "accountgo-cli";
 
-    public string ClientDisplayName { get; set; } = "AccountGo CLI";
+    public string ClientDisplayName { get; set; } = "Geek Accounting CLI";
 
     /// <summary>Pending consent request lifetime (before approve).</summary>
     public TimeSpan PendingRequestTtl { get; set; } = TimeSpan.FromMinutes(10);

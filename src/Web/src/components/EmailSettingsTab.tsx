@@ -116,7 +116,7 @@ export function EmailSettingsTab({ companyId }: { companyId: string }) {
         <div><h3 className="font-semibold break-all">{domain.name}</h3><p className="text-sm">{domain.state} · Provider: {domain.providerStatus} · {domain.region}</p></div>
         {domain.reason && <p className="text-sm text-amber-600">{domain.reason}</p>}
         <div className="space-y-2 text-xs">
-          <p className="font-semibold">AccountGo ownership TXT record — keep this record after verification</p>
+          <p className="font-semibold">Geek Accounting ownership TXT record — keep this record after verification</p>
           <div className="break-all font-mono">{domain.ownershipHost} <button type="button" className={buttonClass} aria-label={`Copy ownership hostname for ${domain.name}`} onClick={() => copy(domain.ownershipHost)}><Copy className="h-3 w-3" /></button></div>
           <div className="break-all font-mono">{domain.ownershipValue} <button type="button" className={buttonClass} aria-label={`Copy ownership value for ${domain.name}`} onClick={() => copy(domain.ownershipValue)}><Copy className="h-3 w-3" /></button></div>
           {!domain.ownershipConsumed && <p>Complete this challenge before {when(domain.challengeExpiresAt)}.</p>}

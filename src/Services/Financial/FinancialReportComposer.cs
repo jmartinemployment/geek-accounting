@@ -580,7 +580,7 @@ namespace Services.Financial
                 return legal.Trim();
             if (!string.IsNullOrWhiteSpace(trading))
                 return trading.Trim();
-            return "AccountGo Organization";
+            return "Geek Accounting Organization";
         }
 
         private static string? TradingAs(string? legal, string? trading)

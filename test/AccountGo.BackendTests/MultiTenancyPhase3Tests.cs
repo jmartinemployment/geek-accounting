@@ -226,7 +226,7 @@ namespace AccountGo.BackendTests
         protected string OtpCode()
         {
             var message = _emails.Messages.Last(m =>
-                string.Equals(m.Subject, "Welcome to AccountGo — verify your email", StringComparison.Ordinal));
+                string.Equals(m.Subject, "Welcome to Geek Accounting — verify your email", StringComparison.Ordinal));
             return Regex.Match(message.Html ?? string.Empty, @"letter-spacing:\s*8px[^>]*>\s*(\d{6})\s*<").Groups[1].Value;
         }
 
@@ -1183,6 +1183,21 @@ namespace AccountGo.BackendTests
             Assert.Equal(JsonValueKind.Null, profile.GetProperty("businessPhone").ValueKind);
             Assert.Equal("Makati", profile.GetProperty("address").GetProperty("city").GetString());
             Assert.Equal(JsonValueKind.Null, profile.GetProperty("address").GetProperty("line2").ValueKind);
+
+            // A second save must update the existing owned address, not revert to the first.
+            Assert.True((await Send(HttpMethod.Put, Current + "/business-profile", new
+            {
+                legalName = "Juan Dela Cruz",
+                businessEmail = "juan@example.com",
+                businessPhone = "+63 917 000 0000",
+                address = new { line1 = "99 Other St", line2 = "Unit 5", city = "Cebu", region = "Cebu", postalCode = "6000", countryCode = "Philippines" }
+            })).IsSuccessStatusCode);
+            var updated = await Json(await Send(HttpMethod.Get, Current + "/business-profile"));
+            Assert.Equal("99 Other St", updated.GetProperty("address").GetProperty("line1").GetString());
+            Assert.Equal("Unit 5", updated.GetProperty("address").GetProperty("line2").GetString());
+            Assert.Equal("Cebu", updated.GetProperty("address").GetProperty("city").GetString());
+            Assert.Equal("6000", updated.GetProperty("address").GetProperty("postalCode").GetString());
+            Assert.Equal("+63 917 000 0000", updated.GetProperty("businessPhone").GetString());
 
             Assert.Equal(HttpStatusCode.BadRequest, (await Send(HttpMethod.Put, Current + "/business-profile",
                 new { legalName = "Juan", businessEmail = "not-an-email" })).StatusCode);

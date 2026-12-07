@@ -321,7 +321,7 @@ export interface AuditActor {
 
 export function auditActorLabel(actor: AuditActor): string {
   switch ((actor.actorKind ?? '').toLowerCase()) {
-    case 'staff': return 'AccountGo support';
+    case 'staff': return 'Geek Accounting support';
     case 'job': return 'Automatic';
     case 'system': return 'System';
     default: return actor.actorName?.trim() || 'Unknown user';

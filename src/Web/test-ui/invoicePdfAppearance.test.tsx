@@ -79,7 +79,7 @@ describe('invoice PDF appearance settings', () => {
       onRestore={() => {}}
       onPreview={() => {}}
     />);
-    expect(screen.getByText(/Powered by AccountGo/)).toBeTruthy();
+    expect(screen.getByText(/Powered by Geek Accounting/)).toBeTruthy();
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 

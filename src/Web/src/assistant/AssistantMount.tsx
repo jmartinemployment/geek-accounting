@@ -48,7 +48,7 @@ type AssistantMountProps = {
 };
 
 /**
- * Wraps the AccountGo main column so ChatSidepanelLayout can reflow it.
+ * Wraps the Geek Accounting main column so ChatSidepanelLayout can reflow it.
  * Sidebar stays outside this mount (persistent nav).
  */
 export function AssistantMount({
@@ -165,7 +165,7 @@ export function AssistantMount({
         enableVoiceInput: false,
       }}
       strings={{
-        composerPlaceholder: 'Ask AccountGo Assistant...',
+        composerPlaceholder: 'Ask Geek Accounting Assistant...',
         footerDisclaimer: 'AI responses can contain mistakes. Verify before posting journals.',
       }}
     >
@@ -177,7 +177,7 @@ export function AssistantMount({
         minWidth={panelLayout.minWidth}
         maxWidth={panelLayout.maxWidth}
         storageKey="accountgo:assistant-sidepanel-layout"
-        ariaLabel="AccountGo Assistant panel"
+        ariaLabel="Geek Accounting Assistant panel"
         className={`accountgo-assistant-layout${panelLayout.compactHost && isOpen ? ' accountgo-assistant-compact' : ''}`}
       >
         {children}

@@ -4,13 +4,13 @@ export const PANEL_DEFAULT_VIEWPORT_RATIO = 0.33;
 export const PANEL_MAX_VIEWPORT_RATIO = 0.4;
 
 /**
- * Minimum remaining width (px) for the AccountGo host column while the desktop
+ * Minimum remaining width (px) for the Geek Accounting host column while the desktop
  * split pane is open. Tables use overflow-x and Dashboard's densest table is
  * min-w-[540px]; 600px keeps desktop chrome usable without force-mobile mode.
  */
 export const HOST_MIN_PX = 600;
 
-/** AccountGo sidebar widths (Tailwind w-20 / w-64). */
+/** Geek Accounting sidebar widths (Tailwind w-20 / w-64). */
 export const SIDEBAR_COLLAPSED_PX = 80;
 export const SIDEBAR_EXPANDED_PX = 256;
 

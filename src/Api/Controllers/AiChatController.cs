@@ -687,7 +687,7 @@ namespace Api.Controllers
             Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
             await Response.WriteAsJsonAsync(new
             {
-                detail = "AccountGo Assistant is not configured on this deployment."
+                detail = "Geek Accounting Assistant is not configured on this deployment."
             }, cancellationToken);
             return false;
         }
@@ -702,7 +702,7 @@ namespace Api.Controllers
 
             result = StatusCode(
                 StatusCodes.Status503ServiceUnavailable,
-                new { detail = "AccountGo Assistant is not configured on this deployment." });
+                new { detail = "Geek Accounting Assistant is not configured on this deployment." });
             return false;
         }
 

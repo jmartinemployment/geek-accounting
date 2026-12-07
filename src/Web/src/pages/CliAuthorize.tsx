@@ -174,7 +174,7 @@ export const CliAuthorize: React.FC = () => {
         )}
 
         <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
-          <Link to="/select-org" className="text-[var(--brand-primary)]">Back to AccountGo</Link>
+          <Link to="/select-org" className="text-[var(--brand-primary)]">Back to Geek Accounting</Link>
         </p>
       </div>
     </div>

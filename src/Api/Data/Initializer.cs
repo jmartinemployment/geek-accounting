@@ -65,7 +65,7 @@ namespace Api.Data
                 var company = SetupCompany();
                 _logger.LogDebug("SetupCompany() completed.");
 
-                provisioning.Provision(company, "PHP");
+                provisioning.Provision(company, "USD");
 
                 //6.Tax
                 SetupTax();
@@ -777,7 +777,8 @@ namespace Api.Data
             // Accounts = Sales A/C (40100), Inventory (10800), COGS (50300), Inv Adjustment (50500), Item Assm Cost (10900)
             var sales = _financialService.GetAccountByAccountCode("40100");
             var inventory = _financialService.GetAccountByAccountCode("10800");
-            var invAdjusment = _financialService.GetAccountByAccountCode("50500");
+            var invAdjusment = _financialService.GetAccountByAccountCode("50500")
+                ?? _financialService.GetAccountByAccountCode("50310");
             var cogs = _financialService.GetAccountByAccountCode("50300");
             var assemblyCost = _financialService.GetAccountByAccountCode("10900");
 
@@ -895,6 +896,9 @@ namespace Api.Data
 
         private void SetupBanks() // Dependency: chart of account
         {
+            if (_financialService.GetCashAndBanks().Any())
+                return;
+
             IList<Core.Domain.Financials.Bank> banks = new List<Core.Domain.Financials.Bank>();
 
             var bank1 = new Core.Domain.Financials.Bank
@@ -954,6 +958,13 @@ namespace Api.Data
             var purchasedItem = _inventoryService.GetAllItems()
                 .FirstOrDefault(i => i.ItemCategory != null && i.ItemCategory.ItemType == Core.Domain.ItemTypes.Purchased);
             var paymentTermId = _adminService.GetPaymentTerms().FirstOrDefault()?.Id;
+            var invAdjustment = _financialService.GetAccountByAccountCode("50500")
+                ?? _financialService.GetAccountByAccountCode("50310");
+            if (purchasedItem != null && !purchasedItem.InventoryAdjustmentAccountId.HasValue && invAdjustment != null)
+            {
+                purchasedItem.InventoryAdjustmentAccountId = invAdjustment.Id;
+                _inventoryService.UpdateItem(purchasedItem);
+            }
 
             if (bank?.AccountId == null || purchasedItem == null || !purchasedItem.GLAccountsValidated())
             {

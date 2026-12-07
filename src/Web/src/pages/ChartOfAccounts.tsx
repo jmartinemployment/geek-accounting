@@ -836,7 +836,7 @@ export const ChartOfAccounts: React.FC<{ initialChartStatus?: ChartOfAccountsSta
                     <FileDown className="w-3.5 h-3.5 text-indigo-500" />
                     <div>
                       <div className="font-semibold">Sample Template</div>
-                      <div className="text-[10px] text-[var(--text-muted)]">Download AccountGo Structure CSV</div>
+                      <div className="text-[10px] text-[var(--text-muted)]">Download Geek Accounting Structure CSV</div>
                     </div>
                   </button>
                 </div>

@@ -172,7 +172,7 @@ public sealed class CliOAuthService : ICliOAuthService
         request.UserId = user.Id;
         request.CodeHash = HashToken(rawCode);
         request.DeviceLabel = string.IsNullOrWhiteSpace(deviceLabel)
-            ? "AccountGo CLI"
+            ? "Geek Accounting CLI"
             : deviceLabel.Trim()[..Math.Min(deviceLabel.Trim().Length, 200)];
         request.ExpiresAt = now.Add(_options.AuthorizationCodeTtl);
         await _db.SaveChangesAsync(ct);
@@ -558,7 +558,7 @@ public sealed class CliOAuthService : ICliOAuthService
             Amr = "pwd mfa",
             Channel = RefreshTokenChannels.Cli,
             ClientId = clientId,
-            DeviceLabel = string.IsNullOrWhiteSpace(deviceLabel) ? "AccountGo CLI" : deviceLabel.Trim(),
+            DeviceLabel = string.IsNullOrWhiteSpace(deviceLabel) ? "Geek Accounting CLI" : deviceLabel.Trim(),
             Scope = scope
         };
         _db.RefreshTokens.Add(session);

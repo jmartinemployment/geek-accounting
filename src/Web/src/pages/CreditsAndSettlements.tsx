@@ -1145,7 +1145,7 @@ export const CreditsAndSettlements: React.FC<{ side: 'sales' | 'purchasing' }> =
           </div>
           <form onSubmit={handleRecordRefund} className="space-y-4 p-4">
             <p className="text-xs text-slate-600">
-              Record a refund already sent/received outside AccountGo. This posts the cash movement against your selected bank account and reduces the credit balance.
+              Record a refund already sent/received outside Geek Accounting. This posts the cash movement against your selected bank account and reduces the credit balance.
             </p>
             <div>
               <label htmlFor="refund-bank" className="block text-xs font-medium text-slate-700">Bank Account</label>

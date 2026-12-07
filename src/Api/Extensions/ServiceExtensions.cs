@@ -230,6 +230,7 @@ namespace Api.Extensions
                     {
                         npgsql.ExecutionStrategy(d => new BufferingExecutionStrategy(d));
                         npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery);
+                        npgsql.MigrationsHistoryTable("__AccountGoApiMigrations");
                     });
                     options.AddInterceptors(sp.GetRequiredService<ServerTimingDbCommandInterceptor>(),
                         new WriteLockTransactionInterceptor(), sp.GetRequiredService<RecordChangeInterceptor>());
@@ -242,6 +243,7 @@ namespace Api.Extensions
                     {
                         npgsql.ExecutionStrategy(d => new BufferingExecutionStrategy(d));
                         npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery);
+                        npgsql.MigrationsHistoryTable("__AccountGoIdentityMigrations");
                     });
                     options.AddInterceptors(sp.GetRequiredService<ServerTimingDbCommandInterceptor>(),
                         new WriteLockTransactionInterceptor());
@@ -317,6 +319,10 @@ namespace Api.Extensions
                 // m.Company.DeletedAt == null when navigating Company. No Include(m => m.Company) path
                 // loads a soft-deleted company through an inner join. Do not add query filters here.
                 warnings.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning);
+                // Postgres identity maps DataProtectionKeys to AccountGoDataProtectionKeys so it does not
+                // collide with GeekOAuth on the shared database. The applied InitialPostgres snapshot still
+                // names DataProtectionKeys; do not emit a rename migration against that table.
+                warnings.Ignore(RelationalEventId.PendingModelChangesWarning);
             });
         }
     }

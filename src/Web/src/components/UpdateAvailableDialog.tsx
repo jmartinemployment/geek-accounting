@@ -98,7 +98,7 @@ export const UpdateAvailableDialog: React.FC = () => {
             id="update-dialog-title"
             className="text-base font-semibold text-[var(--text-main)]"
           >
-            A new version of AccountGo is available
+            A new version of Geek Accounting is available
           </h2>
           <p
             id="update-dialog-body"

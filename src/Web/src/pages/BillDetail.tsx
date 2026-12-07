@@ -492,7 +492,7 @@ export const BillDetail: React.FC = () => {
             </>
           ) : (
             <>
-              <div className="font-semibold">Expense receipt — unpaid in AccountGo</div>
+              <div className="font-semibold">Expense receipt — unpaid in Geek Accounting</div>
               <p>
                 If this receipt was already paid, choose one settlement path—do not do both for the same payment: use <strong>Pay bill</strong> above (and match that payment entry on your statement in{' '}
                 <Link to={`/org/${orgSlug}/banking`} className="underline font-semibold">

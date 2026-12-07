@@ -694,7 +694,7 @@ export const InvoiceDetail: React.FC = () => {
       invoice.balanceDue > 0);
 
   // Seller and display flags are resolved by the API from the workspace's invoice settings, same as the PDF.
-  const sellerName = invoice.seller?.name || currentOrg.name || invoice.companyName || 'AccountGo Organization';
+  const sellerName = invoice.seller?.name || currentOrg.name || invoice.companyName || 'Geek Accounting Organization';
   const sellerContact = [invoice.seller?.phone, invoice.seller?.email].filter(Boolean).join(' · ');
   const showCustomerEmail = invoice.display?.showCustomerEmail ?? true;
   const showAttention = invoice.display?.showAttention ?? true;

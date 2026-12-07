@@ -672,7 +672,7 @@ namespace Api.Controllers
                         {
                             await emailSender.SendAsync(
                                 email,
-                                $"[AccountGo] Access request pending review for {targetDisplay}",
+                                $"[Geek Accounting] Access request pending review for {targetDisplay}",
                                 $"<p>An access request for functional roles has been submitted for <strong>{targetDisplay}</strong> and requires independent approval.</p><p>Reason: {System.Net.WebUtility.HtmlEncode(model.Reason ?? "None provided")}</p>");
                         }
                         catch { }

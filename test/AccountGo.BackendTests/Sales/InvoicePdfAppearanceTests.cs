@@ -60,12 +60,12 @@ public class InvoicePdfAppearanceTests
         var pdf = Render(Sample(lines: 48, seller: "Northwind Trading Company"), InvoicePdfAppearance.Default, "USD");
         using var document = PdfDocument.Open(pdf);
         Assert.True(document.NumberOfPages >= 2);
-        Assert.Equal("AccountGo", document.Information.Creator);
+        Assert.Equal("Geek Accounting", document.Information.Creator);
         var all = string.Join("\n", document.GetPages().Select(page => page.Text));
         Assert.Contains("$120.00", all);
         foreach (var page in document.GetPages())
         {
-            Assert.Contains("Powered by AccountGo", page.Text);
+            Assert.Contains("Powered by Geek Accounting", page.Text);
             Assert.Contains("Northwind Trading Company", page.Text);
             Assert.Contains("Page", page.Text);
             AssertCentered(page);
@@ -84,7 +84,7 @@ public class InvoicePdfAppearanceTests
         Assert.Contains("Page", text);
         Assert.Contains("€120.00", text);
         Assert.Contains("NOTES", text);
-        Assert.Equal("AccountGo", document.Information.Creator);
+        Assert.Equal("Geek Accounting", document.Information.Creator);
         Assert.Equal("Northwind Trading Company", document.Information.Author);
     }
 
@@ -171,14 +171,14 @@ public class InvoicePdfAppearanceTests
         Assert.Equal(1, document.NumberOfPages);
         var pageText = document.GetPage(1).Text;
         Assert.Contains("Acme Corp", pageText);
-        Assert.Contains("Powered by AccountGo", pageText);
+        Assert.Contains("Powered by Geek Accounting", pageText);
     }
 
     private static void AssertCentered(UglyToad.PdfPig.Content.Page page)
     {
         var words = page.GetWords().ToList();
         var powered = words.First(word => word.Text == "Powered");
-        var account = words.First(word => word.Text == "AccountGo");
+        var account = words.First(word => word.Text == "Accounting");
         var midpoint = (powered.BoundingBox.Left + account.BoundingBox.Right) / 2;
         Assert.InRange(midpoint, page.Width * 0.35, page.Width * 0.65);
         var seller = words.First(word => word.Text.Contains("Northwind") || word.Text.StartsWith("AAAA"));

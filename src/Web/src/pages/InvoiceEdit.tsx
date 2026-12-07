@@ -797,7 +797,7 @@ export const InvoiceEdit: React.FC<InvoiceEditProps> = ({ isEdit = false }) => {
         return;
       }
 
-      // Source invoice number is kept ONLY as source reference (referenceNo), never replacing AccountGo numbering (invoiceNo).
+      // Source invoice number is kept ONLY as source reference (referenceNo), never replacing Geek Accounting numbering (invoiceNo).
       const sourceRef = fields.sourceInvoiceNo?.trim() || fields.referenceNo?.trim();
       if (sourceRef) {
         setReferenceNo(sourceRef.slice(0, MAX_SALES_REFERENCE_NO_LENGTH));
@@ -1198,11 +1198,11 @@ export const InvoiceEdit: React.FC<InvoiceEditProps> = ({ isEdit = false }) => {
           <div role="status" className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-900 dark:text-amber-200 space-y-2.5">
             <div className="font-semibold text-sm">Confirm new draft from reference document (not historical import)</div>
             <p>
-              This creates a new AccountGo draft invoice from a reference document. Do not apply an already-recorded or historical sale, as issuing it would duplicate revenue and receivables.
+              This creates a new Geek Accounting draft invoice from a reference document. Do not apply an already-recorded or historical sale, as issuing it would duplicate revenue and receivables.
               {fields.sourceInvoiceNo ? (
-                <> Source invoice # <strong className="font-mono">{fields.sourceInvoiceNo}</strong> will be kept as a reference only and will not replace AccountGo invoice numbering.</>
+                <> Source invoice # <strong className="font-mono">{fields.sourceInvoiceNo}</strong> will be kept as a reference only and will not replace Geek Accounting invoice numbering.</>
               ) : (
-                <> AccountGo invoice numbering remains untouched.</>
+                <> Geek Accounting invoice numbering remains untouched.</>
               )}
             </p>
             <div className="flex flex-wrap items-center gap-2">

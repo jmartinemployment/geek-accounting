@@ -49,6 +49,8 @@ import { BooksLockCard } from '../components/BooksLockCard';
 import { fiscalYearReadStatusLabel } from '../lib/yearEndClose';
 import { YearEndCloseCard } from '../components/YearEndCloseCard';
 import { PartnersSettingsCard } from '../components/PartnersSettingsCard';
+import { WorkspaceLogoSection } from '../components/WorkspaceLogoSection';
+import { workspaceLogoUrl } from '../components/WorkspaceBrandMark';
 import { SettingsNav, SettingsNavGroup } from '../components/SettingsNav';
 import { ModalShell } from '../components/ModalShell';
 import { IntegrationsSettingsTab } from '../components/IntegrationsSettingsTab';
@@ -141,18 +143,17 @@ export const Settings: React.FC = () => {
     ? (requestedTab as TabKey)
     : 'general';
 
-  const { setTheme, setScheme, resolvedScheme } = useTheme();
+  const { theme, scheme, setTheme, setScheme, resolvedScheme } = useTheme();
   const isWorkspaceAdmin = currentOrg.role === 'Owner' || currentOrg.role === 'Admin';
 
   // 1. General Profile State (bound to live database Company table)
   const [companyId, setCompanyId] = useState<string>(currentOrg.id || '');
   const [ledgerFrozen, setLedgerFrozen] = useState(true);
   useEffect(() => {
-    if (!personal) return;
     let active = true;
     authFetch('/api/organizations/current/accounting-policy').then(async r => { if (r.ok && active) setLedgerFrozen(Boolean((await r.json()).isLedgerFrozen)); }).catch(() => {});
     return () => { active = false; };
-  }, [authFetch, personal]);
+  }, [authFetch]);
   const [orgName, setOrgName] = useState(currentOrg.name);
   const [shortName, setShortName] = useState(currentOrg.shortName || '');
   const [companyCode, setCompanyCode] = useState(currentOrg.companyCode || '');
@@ -182,10 +183,12 @@ export const Settings: React.FC = () => {
 
   // 4. Whitelabel State
   const [brandName, setBrandName] = useState(currentOrg.whitelabel?.brandName || '');
-  const [selectedTheme, setSelectedTheme] = useState<ThemeId>(currentOrg.whitelabel?.themeId || 'accountgo');
-  const [selectedScheme, setSelectedScheme] = useState<SchemeId>(currentOrg.whitelabel?.schemeId || 'dark');
+  const [selectedTheme, setSelectedTheme] = useState<ThemeId>(currentOrg.whitelabel?.themeId || theme);
+  const [selectedScheme, setSelectedScheme] = useState<SchemeId>(currentOrg.whitelabel?.schemeId || scheme);
   const [customPrimaryColor, setCustomPrimaryColor] = useState(currentOrg.whitelabel?.primaryColor || '');
   const [whitelabelSaved, setWhitelabelSaved] = useState(false);
+  const [whitelabelSaving, setWhitelabelSaving] = useState(false);
+  const [whitelabelError, setWhitelabelError] = useState<string | null>(null);
 
   // Load live Company details
   const fetchCompanyDetails = useCallback(async () => {
@@ -298,7 +301,7 @@ export const Settings: React.FC = () => {
         body: JSON.stringify({
           name: orgName.trim(),
           ...(!personal ? { slug: cleanSlug } : {}),
-          currency,
+          ...(ledgerFrozen ? {} : { currency }),
         }),
       });
 
@@ -312,7 +315,9 @@ export const Settings: React.FC = () => {
       setOrgSlug(updated.slug);
       setPersistedOrgSlug(updated.slug);
       updateCurrentOrg({ name: orgName.trim(), slug: updated.slug, currency });
-      navigate(`/org/${updated.slug}/settings`, { replace: true });
+      if (updated.slug !== currentOrg.slug) {
+        navigate(`/org/${updated.slug}/settings`, { replace: true });
+      }
       setCompanySaveSuccess(true);
       setTimeout(() => setCompanySaveSuccess(false), 3000);
     } catch (err) {
@@ -331,20 +336,52 @@ export const Settings: React.FC = () => {
     });
   };
 
-  // Save Whitelabel Config
-  const handleSaveWhitelabel = (e: React.FormEvent) => {
+  const handleSaveWhitelabel = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (updateOrgWhitelabel) {
-      updateOrgWhitelabel({
-        themeId: selectedTheme,
-        schemeId: selectedScheme,
-        brandName: brandName.trim() || undefined,
-        primaryColor: customPrimaryColor.trim() || undefined,
+    setTheme(selectedTheme);
+    setScheme(selectedScheme);
+    setWhitelabelError(null);
+    setWhitelabelSaving(true);
+    try {
+      const res = await authFetch('/api/organizations/current/branding', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          themeId: selectedTheme,
+          schemeId: selectedScheme,
+          brandName: brandName.trim() || null,
+          primaryColor: customPrimaryColor.trim() || null,
+        }),
       });
+      const data = await res.json().catch(() => null) as {
+        themeId?: string;
+        schemeId?: string;
+        brandName?: string | null;
+        primaryColor?: string | null;
+        hasLogo?: boolean;
+        logoRevision?: number;
+        detail?: string;
+        message?: string;
+      } | null;
+      if (!res.ok) {
+        throw new Error(data?.detail || data?.message || 'Could not save branding.');
+      }
+      if (updateOrgWhitelabel) {
+        updateOrgWhitelabel({
+          themeId: selectedTheme,
+          schemeId: selectedScheme,
+          brandName: data?.brandName?.trim() || undefined,
+          primaryColor: data?.primaryColor?.trim() || undefined,
+          logoUrl: workspaceLogoUrl(data?.hasLogo, data?.logoRevision) ?? currentOrg.whitelabel?.logoUrl,
+        });
+      }
+      setWhitelabelSaved(true);
+      setTimeout(() => setWhitelabelSaved(false), 2500);
+    } catch (err) {
+      setWhitelabelError(err instanceof Error ? err.message : 'Could not save branding.');
+    } finally {
+      setWhitelabelSaving(false);
     }
-
-    setWhitelabelSaved(true);
-    setTimeout(() => setWhitelabelSaved(false), 2500);
   };
 
   const handlePreviewTheme = (themeId: ThemeId) => {
@@ -551,10 +588,10 @@ export const Settings: React.FC = () => {
                       </label>
                       <select
                         id="currency-input"
-                        disabled={personal && ledgerFrozen}
+                        disabled={ledgerFrozen}
                         value={currency}
                         onChange={(e) => setCurrency(e.target.value)}
-                        className="w-full h-11 px-3.5 rounded-xl bg-[var(--bg-subtle)] shadow-inner text-sm font-mono text-[var(--text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] cursor-pointer"
+                        className="w-full h-11 px-3.5 rounded-xl bg-[var(--bg-subtle)] shadow-inner text-sm font-mono text-[var(--text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-70"
                       >
                         <option value="USD">USD - United States Dollar ($)</option>
                         <option value="PHP">PHP - Philippine Peso (₱)</option>
@@ -564,7 +601,9 @@ export const Settings: React.FC = () => {
                         <option value="SGD">SGD - Singapore Dollar (S$)</option>
                       </select>
                       <p className="text-[11px] text-[var(--text-muted)] mt-1">
-                        Display only: changing it swaps the symbol, amounts are not converted.
+                        {ledgerFrozen
+                          ? 'US Dollars. The workspace currency cannot change after the first journal entry is posted.'
+                          : 'Display only: changing it swaps the symbol, amounts are not converted.'}
                       </p>
                     </div>
 
@@ -1005,10 +1044,28 @@ export const Settings: React.FC = () => {
                       Whitelabel Branding & Custom Theme
                     </h2>
                     <p className="text-xs text-[var(--text-muted)]">
-                      Personalize the tenant interface with custom titles, colors, and design themes
+                      Personalize this workspace with a logo, title, colors, and design themes
                     </p>
                   </div>
                 </div>
+
+                {whitelabelError && (
+                  <p role="alert" className="flex items-center gap-2 text-xs text-rose-500">
+                    <AlertCircle className="h-4 w-4 shrink-0" /> {whitelabelError}
+                  </p>
+                )}
+
+                <WorkspaceLogoSection
+                  canManage={isWorkspaceAdminRole}
+                  onLogoChange={(hasLogo, revision) => {
+                    if (updateOrgWhitelabel) {
+                      updateOrgWhitelabel({
+                        ...currentOrg.whitelabel,
+                        logoUrl: workspaceLogoUrl(hasLogo, revision),
+                      });
+                    }
+                  }}
+                />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -1018,7 +1075,7 @@ export const Settings: React.FC = () => {
                     <input
                       id="brand-name-input"
                       type="text"
-                      placeholder="AccountGo (Default)"
+                      placeholder="Geek Accounting (Default)"
                       value={brandName}
                       onChange={(e) => setBrandName(e.target.value)}
                       className="w-full h-11 px-3.5 rounded-xl bg-[var(--bg-subtle)] shadow-inner text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)]"
@@ -1037,7 +1094,7 @@ export const Settings: React.FC = () => {
                         id="custom-accent-color-picker"
                         type="color"
                         aria-label="Pick custom brand color"
-                        value={customPrimaryColor || '#10b981'}
+                        value={customPrimaryColor || '#C83803'}
                         onChange={(e) => setCustomPrimaryColor(e.target.value)}
                         className="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] p-1 cursor-pointer border-none"
                         title="Pick custom brand color"
@@ -1045,7 +1102,7 @@ export const Settings: React.FC = () => {
                       <input
                         id="custom-accent-color-hex"
                         type="text"
-                        placeholder="#10b981"
+                        placeholder="#C83803"
                         value={customPrimaryColor}
                         onChange={(e) => setCustomPrimaryColor(e.target.value)}
                         className="flex-1 h-11 px-3.5 rounded-xl bg-[var(--bg-subtle)] shadow-inner text-sm font-mono text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)]"
@@ -1136,10 +1193,11 @@ export const Settings: React.FC = () => {
                 <div className="pt-2 flex justify-end">
                   <button
                     type="submit"
+                    disabled={whitelabelSaving}
                     className="btn-primary !h-11 !px-6 text-sm flex items-center gap-2"
                   >
                     <Save className="w-4 h-4" />
-                    <span>Apply Whitelabel Settings</span>
+                    <span>{whitelabelSaving ? 'Saving…' : 'Apply Whitelabel Settings'}</span>
                   </button>
                 </div>
               </div>

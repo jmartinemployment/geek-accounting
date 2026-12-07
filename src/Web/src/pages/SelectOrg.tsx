@@ -13,6 +13,7 @@ import {
 import { setPersistedOrgSlug } from '../lib/storage';
 import { OrgDetails, Organization, PendingInvitation } from '../types';
 import { useAuth } from '../auth/AuthContext';
+import { GeekLogo } from '../components/GeekLogo';
 
 export const SelectOrg: React.FC = () => {
   const navigate = useNavigate();
@@ -60,9 +61,8 @@ export const SelectOrg: React.FC = () => {
               role: organization.role,
               plan: organization.plan,
               activationState: organization.activationState || 'active',
-              avatarBg: 'bg-gradient-to-br from-emerald-500 to-teal-600',
+              avatarBg: 'bg-[var(--brand-primary)]',
               whitelabel: {
-                themeId: 'accountgo',
                 brandName: organization.name,
               },
               subscription: {
@@ -152,14 +152,10 @@ export const SelectOrg: React.FC = () => {
       {/* Top Navigation Bar (Border-Less) */}
       <header className="h-16 px-4 sm:px-6 bg-[var(--bg-header)] backdrop-blur-md flex items-center justify-between safe-top">
         <div className="flex items-center gap-3">
-          <img
-            src="/accountgo-mark.svg"
-            alt="AccountGo"
-            className="w-8 h-8 rounded-lg shadow shrink-0"
-          />
+          <GeekLogo className="h-8 w-auto shrink-0" />
           <div className="flex items-center gap-2">
             <span className="font-bold text-base tracking-tight text-[var(--text-main)]">
-              Account<span className="text-[var(--brand-primary)]">Go</span>
+              Geek <span className="text-[var(--brand-primary)]">Accounting</span>
             </span>
           </div>
         </div>
@@ -170,7 +166,7 @@ export const SelectOrg: React.FC = () => {
               <div className="text-xs font-semibold text-[var(--text-main)]">{userName}</div>
               <div className="text-[11px] text-[var(--text-muted)]">{userEmail}</div>
             </div>
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--brand-primary)] to-emerald-800 text-[var(--brand-text)] flex items-center justify-center font-bold text-xs shadow-sm ring-1 ring-[var(--brand-ring)]">
+            <div className="w-8 h-8 rounded-xl bg-[var(--brand-primary)] text-[var(--brand-text)] flex items-center justify-center font-bold text-xs shadow-sm ring-1 ring-[var(--brand-ring)]">
               {userInitial}
             </div>
           </Link>

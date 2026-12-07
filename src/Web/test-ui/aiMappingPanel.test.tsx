@@ -138,7 +138,7 @@ describe('AI-assisted review updates', () => {
 
     // The rule result is already on screen.
     expect((screen.getByLabelText(/^Vendor name/) as HTMLInputElement).value).toBe('Acme Coffee');
-    expect(screen.getByRole('status').textContent).toContain('Improving with AccountGo Assistant');
+    expect(screen.getByRole('status').textContent).toContain('Improving with Geek Accounting Assistant');
 
     // The user types a bill number before the mapping finishes.
     fireEvent.change(screen.getByLabelText(/Vendor's bill #/i), { target: { value: 'MY-1' } });
@@ -146,7 +146,7 @@ describe('AI-assisted review updates', () => {
     await waitFor(() => expect((screen.getByLabelText(/^Vendor name/) as HTMLInputElement).value).toBe('Acme Coffee Roasters Ltd'), { timeout: 4000 });
     expect((screen.getByLabelText(/Vendor's bill #/i) as HTMLInputElement).value).toBe('MY-1');
     expect((screen.getByLabelText('Captured line 1 description') as HTMLInputElement).value).toBe('Espresso beans, 1 kg');
-    expect(screen.queryByText(/Improving with AccountGo Assistant/)).toBeNull();
+    expect(screen.queryByText(/Improving with Geek Accounting Assistant/)).toBeNull();
   });
 
   it('badges the AI-assisted fields with text and offers the rules value with a one-click use', async () => {
@@ -169,7 +169,7 @@ describe('AI-assisted review updates', () => {
     mock(pendingView(), () => improved(status));
     await upload();
 
-    await waitFor(() => expect(screen.queryByText(/Improving with AccountGo Assistant/)).toBeNull(), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByText(/Improving with Geek Accounting Assistant/)).toBeNull(), { timeout: 4000 });
     expect((screen.getByLabelText(/^Vendor name/) as HTMLInputElement).value).toBe('Acme Coffee');
     expect(screen.queryByText('AI-assisted')).toBeNull();
     expect(screen.queryByText(/rules found:/i)).toBeNull();

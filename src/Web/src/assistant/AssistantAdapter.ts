@@ -72,7 +72,7 @@ type UpstreamSession = {
 };
 
 /**
- * ChatAdapter for AccountGo Assistant. Every call goes through AccountGo.Api
+ * ChatAdapter for Geek Accounting Assistant. Every call goes through Geek Accounting.Api
  * (`/api/ai/chat/*`); the browser never sees Anter credentials.
  */
 export class AssistantAdapter implements ChatAdapter {
@@ -319,7 +319,7 @@ export class AssistantAdapter implements ChatAdapter {
     const executionId = approval?.executionId;
     const toolCallId = approval?.toolCallId;
     if (!executionId || !toolCallId) {
-      throw new Error('AccountGo Assistant: approval is missing execution or tool call id');
+      throw new Error('Geek Accounting Assistant: approval is missing execution or tool call id');
     }
     this.rememberExecutionSession(executionId, sessionId);
     await assistantFetchJson(

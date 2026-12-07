@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, MapPin, RefreshCw, Save, UserRound } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { BusinessProfile } from '../types/invoicing';
@@ -19,9 +19,55 @@ const inputClass =
   'w-full h-11 px-3.5 rounded-xl bg-[var(--bg-subtle)] shadow-inner text-sm text-[var(--text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] disabled:opacity-60';
 const labelClass = 'block text-xs font-semibold text-[var(--text-secondary)] mb-1.5';
 
+function normalizeProfile(raw: Partial<BusinessProfile> | null | undefined): BusinessProfile {
+  return {
+    legalName: raw?.legalName ?? null,
+    businessEmail: raw?.businessEmail ?? null,
+    businessPhone: raw?.businessPhone ?? null,
+    address: { ...EMPTY_PROFILE.address, ...(raw?.address ?? {}) },
+  };
+}
+
+function cleanNamed(form: HTMLFormElement, name: string): string | null {
+  const el = form.elements.namedItem(name);
+  if (!(el instanceof HTMLInputElement)) return null;
+  const value = el.value.trim();
+  return value.length > 0 ? value : null;
+}
+
+/** Read the visible inputs so Safari autofill is saved even when React state lagged. */
+function readProfileFromForm(form: HTMLFormElement, personal: boolean, current: BusinessProfile): BusinessProfile {
+  const legalName = cleanNamed(form, 'legalName');
+  const countryCode = cleanNamed(form, 'countryCode');
+  if (personal) {
+    return {
+      legalName,
+      businessEmail: current.businessEmail,
+      businessPhone: current.businessPhone,
+      address: { ...current.address, countryCode },
+    };
+  }
+  return {
+    legalName,
+    businessEmail: cleanNamed(form, 'businessEmail'),
+    businessPhone: cleanNamed(form, 'businessPhone'),
+    address: {
+      line1: cleanNamed(form, 'line1'),
+      line2: cleanNamed(form, 'line2'),
+      city: cleanNamed(form, 'city'),
+      region: cleanNamed(form, 'region'),
+      postalCode: cleanNamed(form, 'postalCode'),
+      countryCode,
+    },
+  };
+}
+
 /** The seller's legal name, contact details and address, printed in the "From" block of invoices. */
 export const BusinessDetailsCard: React.FC<BusinessDetailsCardProps> = ({ canEdit, personal = false }) => {
   const { authFetch, user } = useAuth();
+  const authFetchRef = useRef(authFetch);
+  authFetchRef.current = authFetch;
+  const loadGen = useRef(0);
   const [profile, setProfile] = useState<BusinessProfile>(EMPTY_PROFILE);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -29,43 +75,48 @@ export const BusinessDetailsCard: React.FC<BusinessDetailsCardProps> = ({ canEdi
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const gen = ++loadGen.current;
     let cancelled = false;
     (async () => {
       try {
-        const res = await authFetch('/api/organizations/current/business-profile');
-        if (res.ok && !cancelled) setProfile(await res.json() as BusinessProfile);
+        const res = await authFetchRef.current('/api/organizations/current/business-profile');
+        if (!res.ok || cancelled || gen !== loadGen.current) return;
+        setProfile(normalizeProfile(await res.json() as BusinessProfile));
       } catch (err) {
         console.error('Failed to load business details:', err);
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled && gen === loadGen.current) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, [authFetch]);
+  }, []);
 
   const setField = (field: 'legalName' | 'businessEmail' | 'businessPhone', value: string) =>
     setProfile((p) => ({ ...p, [field]: value }));
   const setAddress = (field: keyof BusinessProfile['address'], value: string) =>
-    setProfile((p) => ({ ...p, address: { ...p.address, [field]: value } }));
+    setProfile((p) => ({ ...p, address: { ...EMPTY_PROFILE.address, ...p.address, [field]: value } }));
 
   const ownName = `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim();
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const next = readProfileFromForm(e.currentTarget, personal, profile);
+    setProfile(next);
     setSaving(true);
     setError(null);
     setSaved(false);
+    loadGen.current += 1;
     try {
-      const res = await authFetch('/api/organizations/current/business-profile', {
+      const res = await authFetchRef.current('/api/organizations/current/business-profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(profile),
+        body: JSON.stringify(next),
       });
       if (!res.ok) {
         const problem = await res.json().catch(() => null) as { detail?: string; title?: string } | null;
         throw new Error(problem?.detail || problem?.title || 'Failed to save business details.');
       }
-      setProfile(await res.json() as BusinessProfile);
+      setProfile(normalizeProfile(await res.json() as BusinessProfile));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
@@ -111,6 +162,7 @@ export const BusinessDetailsCard: React.FC<BusinessDetailsCardProps> = ({ canEdi
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               id="legal-name-input"
+              name="legalName"
               type="text"
               value={profile.legalName ?? ''}
               onChange={(e) => setField('legalName', e.target.value)}
@@ -140,6 +192,7 @@ export const BusinessDetailsCard: React.FC<BusinessDetailsCardProps> = ({ canEdi
           <label htmlFor="business-email-input" className={labelClass}>Business Email</label>
           <input
             id="business-email-input"
+            name="businessEmail"
             type="email"
             value={profile.businessEmail ?? ''}
             onChange={(e) => setField('businessEmail', e.target.value)}
@@ -153,6 +206,7 @@ export const BusinessDetailsCard: React.FC<BusinessDetailsCardProps> = ({ canEdi
           <label htmlFor="business-phone-input" className={labelClass}>Business Phone</label>
           <input
             id="business-phone-input"
+            name="businessPhone"
             type="tel"
             value={profile.businessPhone ?? ''}
             onChange={(e) => setField('businessPhone', e.target.value)}
@@ -166,6 +220,7 @@ export const BusinessDetailsCard: React.FC<BusinessDetailsCardProps> = ({ canEdi
           <label htmlFor="address-line1-input" className={labelClass}>Address Line 1</label>
           <input
             id="address-line1-input"
+            name="line1"
             type="text"
             autoComplete="address-line1"
             value={profile.address.line1 ?? ''}
@@ -180,6 +235,7 @@ export const BusinessDetailsCard: React.FC<BusinessDetailsCardProps> = ({ canEdi
           <label htmlFor="address-line2-input" className={labelClass}>Address Line 2</label>
           <input
             id="address-line2-input"
+            name="line2"
             type="text"
             autoComplete="address-line2"
             value={profile.address.line2 ?? ''}
@@ -194,6 +250,7 @@ export const BusinessDetailsCard: React.FC<BusinessDetailsCardProps> = ({ canEdi
           <label htmlFor="address-city-input" className={labelClass}>City</label>
           <input
             id="address-city-input"
+            name="city"
             type="text"
             autoComplete="address-level2"
             value={profile.address.city ?? ''}
@@ -207,6 +264,7 @@ export const BusinessDetailsCard: React.FC<BusinessDetailsCardProps> = ({ canEdi
           <label htmlFor="address-region-input" className={labelClass}>State / Province / Region</label>
           <input
             id="address-region-input"
+            name="region"
             type="text"
             autoComplete="address-level1"
             value={profile.address.region ?? ''}
@@ -220,6 +278,7 @@ export const BusinessDetailsCard: React.FC<BusinessDetailsCardProps> = ({ canEdi
           <label htmlFor="address-postal-input" className={labelClass}>Postal Code</label>
           <input
             id="address-postal-input"
+            name="postalCode"
             type="text"
             autoComplete="postal-code"
             value={profile.address.postalCode ?? ''}
@@ -234,6 +293,7 @@ export const BusinessDetailsCard: React.FC<BusinessDetailsCardProps> = ({ canEdi
           <label htmlFor="address-country-input" className={labelClass}>Country</label>
           <input
             id="address-country-input"
+            name="countryCode"
             type="text"
             autoComplete="country"
             value={profile.address.countryCode ?? ''}

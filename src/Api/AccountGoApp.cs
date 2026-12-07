@@ -100,8 +100,9 @@ public static class AccountGoApp
                 {
                     var key = parts[0].Trim();
                     var val = parts[1].Trim().Trim('"', '\'');
-                    Environment.SetEnvironmentVariable(key, val);
-                    builder.Configuration[key] = val;
+                    if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(key)))
+                        Environment.SetEnvironmentVariable(key, val);
+                    builder.Configuration[key] = Environment.GetEnvironmentVariable(key) ?? val;
                 }
             }
         }
@@ -592,6 +593,13 @@ public static class AccountGoApp
         builder.Services.TryAddSingleton<Services.Billing.IPlanCatalog, Services.Billing.CommunityPlanCatalog>();
         builder.Services.TryAddScoped<Api.Service.IEmailSenderResolver, Api.Service.PlatformEmailSenderResolver>();
         builder.Services.TryAddScoped<Api.Service.IEmailCapabilities, Api.Service.PlatformEmailCapabilities>();
+        builder.Services.TryAddScoped<Api.Service.IIntegrationCapabilities, Api.Service.PlatformIntegrationCapabilities>();
+        // Sign in with Geek @ Your Spot (GeekOAuth). Off unless all four GEEKOAUTH_* settings are present.
+        builder.Services.AddHttpClient(Api.Service.GeekOAuth.GeekOAuthOptions.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(15));
+        builder.Services.TryAddSingleton(sp => new Api.Service.GeekOAuth.GeekOAuthSignIn(
+            Api.Service.GeekOAuth.GeekOAuthOptions.From(sp.GetRequiredService<IConfiguration>()),
+            sp.GetRequiredService<System.Net.Http.IHttpClientFactory>(),
+            sp.GetRequiredService<ILogger<Api.Service.GeekOAuth.GeekOAuthSignIn>>()));
         builder.Services.TryAddScoped<Api.Service.IEmailDispatchService, Api.Service.PlatformEmailDispatchService>();
         builder.Services.TryAddScoped<Api.Service.IInvoicePdfAppearanceProvider, Api.Service.DefaultInvoicePdfAppearanceProvider>();
         builder.Services.TryAddScoped<Api.Service.IInvoiceBrandingCapabilities, Api.Service.DefaultInvoiceBrandingCapabilities>();
@@ -1054,31 +1062,23 @@ public static class AccountGoApp
         logger.LogDebug("Applying IdentityDb migrations (Postgres)...");
         identityDbContext.Database.Migrate();
         logger.LogDebug("Postgres migrations completed.");
-        Api.Data.Postgres.HostedApiLockdown.Apply(apiDbContext, logger);
+        Api.Data.Postgres.HostedApiLockdown.Apply(logger, apiDbContext, identityDbContext);
         schemaSw.Stop();
 
         var seedStatus = "skipped";
         long seedMs = 0;
-        if (isNewDatabase)
+        if (SeedDemoData(services) && !apiDbContext.SalesInvoiceHeaders.Any())
         {
-            if (SeedDemoData(services))
-            {
-                logger.LogDebug("Seeding new Postgres database...");
-                var seedSw = Stopwatch.StartNew();
-                services.GetRequiredService<DatabaseSeeder>().Seed();
-                seedMs = seedSw.ElapsedMilliseconds;
-                seedStatus = "done";
-                logger.LogDebug("Postgres database seeding completed.");
-            }
+            logger.LogDebug("Seeding demo books...");
+            var seedSw = Stopwatch.StartNew();
+            services.GetRequiredService<DatabaseSeeder>().Seed();
+            seedMs = seedSw.ElapsedMilliseconds;
+            seedStatus = "done";
+            logger.LogDebug("Postgres database seeding completed.");
+        }
 
-            EnsureSecurityDefaultsAndAdminUsers(services, logger);
-            EnsureDemoMemberships(apiDbContext, identityDbContext, PlatformOwnerEmail(services), logger);
-        }
-        else
-        {
-            services.GetRequiredService<Services.Security.ISecurityService>().EnsureDefaultPermissionsAndRoles();
-            logger.LogDebug("Security permissions and default roles verified.");
-        }
+        EnsureSecurityDefaultsAndAdminUsers(services, logger);
+        EnsureDemoMemberships(apiDbContext, identityDbContext, PlatformOwnerEmail(services), logger);
 
         return new DatabaseInitResult
         {
@@ -1134,7 +1134,60 @@ public static class AccountGoApp
         }
 
         apiDbContext.SaveChanges();
+        EnsureDemoOwnerFullAccess(apiDbContext, identityDbContext, platformOwnerEmail, logger);
         logger.LogDebug("Demo workspace memberships verified.");
+    }
+
+    /// <summary>
+    /// Company 1 Owner is created without the managed Full workspace access profile (new
+    /// workspaces get that grant during initialization). Owner does not bypass functional
+    /// permissions, so banking, books-lock, and settings 403 until this grant exists.
+    /// </summary>
+    private static void EnsureDemoOwnerFullAccess(
+        ApiDbContext apiDbContext,
+        ApplicationIdentityDbContext identityDbContext,
+        string? platformOwnerEmail,
+        ILogger logger)
+    {
+        if (string.IsNullOrEmpty(platformOwnerEmail))
+            return;
+
+        var userId = identityDbContext.Users
+            .Where(u => u.NormalizedEmail == platformOwnerEmail.ToUpperInvariant())
+            .Select(u => u.Id)
+            .FirstOrDefault();
+        if (userId == null)
+            return;
+
+        var member = apiDbContext.CompanyMembers
+            .IgnoreQueryFilters()
+            .FirstOrDefault(m => m.CompanyId == 1 && m.UserId == userId);
+        if (member == null)
+            return;
+
+        var fullAccess = apiDbContext.SecurityRoles
+            .IgnoreQueryFilters()
+            .FirstOrDefault(r => r.Name == Core.Domain.Security.WorkspaceAccessProfileKeys.FullWorkspaceAccessV1);
+        if (fullAccess == null)
+            return;
+
+        var alreadyGranted = apiDbContext.CompanyMemberSecurityRoles
+            .IgnoreQueryFilters()
+            .Any(r => r.CompanyMemberId == member.Id && r.SecurityRoleId == fullAccess.Id);
+        if (alreadyGranted)
+            return;
+
+        apiDbContext.CompanyMemberSecurityRoles.Add(new Core.Domain.CompanyMemberSecurityRole
+        {
+            CompanyMemberId = member.Id,
+            SecurityRoleId = fullAccess.Id,
+            GrantOrigin = Core.Domain.WorkspaceMemberGrantOrigin.SoloInitialization,
+            GrantedAtUtc = DateTime.UtcNow,
+            GrantedByUserId = userId,
+            AccessProfileVersion = Core.Domain.Security.WorkspaceAccessProfileKeys.FullWorkspaceAccessProfileVersion,
+        });
+        apiDbContext.SaveChanges();
+        logger.LogInformation("Demo workspace owner granted full workspace access.");
     }
 
     /// <summary>

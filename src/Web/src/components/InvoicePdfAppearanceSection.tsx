@@ -58,7 +58,7 @@ export const DEFAULT_INVOICE_PALETTE: InvoicePdfPalette = {
 };
 
 const PRESETS: Array<{ name: string; palette: InvoicePdfPalette }> = [
-  { name: 'AccountGo', palette: DEFAULT_INVOICE_PALETTE },
+  { name: 'Geek Accounting', palette: DEFAULT_INVOICE_PALETTE },
   {
     name: 'Harbor',
     palette: { ...DEFAULT_INVOICE_PALETTE, accent: '#1D4ED8', success: '#047857' },
@@ -117,7 +117,7 @@ export function InvoicePdfAppearanceEditor({
         </p>
       )}
       {!capabilities.canCustomizeInvoiceAppearance && !capabilities.hasRetainedSettings && (
-        <p className="text-xs text-[var(--text-muted)]">Invoice PDFs include “Powered by AccountGo.”</p>
+        <p className="text-xs text-[var(--text-muted)]">Invoice PDFs include “Powered by Geek Accounting.”</p>
       )}
       {(capabilities.canCustomizeInvoiceAppearance || capabilities.hasRetainedSettings) && (
         <>
@@ -158,11 +158,11 @@ export function InvoicePdfAppearanceEditor({
               disabled={disabled || !capabilities.canManageSettings || !capabilities.canHideAccountGoBranding}
               onChange={(event) => onChange({ ...settings, hideAccountGoBranding: event.target.checked })}
             />
-            Hide AccountGo branding
+            Hide Geek Accounting branding
           </label>
           <p className="text-[11px] text-[var(--text-muted)]">
-            Hiding attribution removes only the “Powered by AccountGo” line. Seller details, totals, and page numbers stay.
-            {capabilities.effectiveShowsAccountGoBranding ? ' Current PDFs show AccountGo attribution.' : ' Current PDFs hide AccountGo attribution.'}
+            Hiding attribution removes only the “Powered by Geek Accounting” line. Seller details, totals, and page numbers stay.
+            {capabilities.effectiveShowsAccountGoBranding ? ' Current PDFs show Geek Accounting attribution.' : ' Current PDFs hide Geek Accounting attribution.'}
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn-primary !h-10 !px-4 text-sm" disabled={disabled || !capabilities.canManageSettings} onClick={onSave}>

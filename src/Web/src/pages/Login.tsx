@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { readApiJson } from '../auth/readApiJson';
 import { getPersistedOrgSlug, setPersistedOrgSlug } from '../lib/storage';
 import { safeReturnPath } from '../lib/safeReturnPath';
 import { resolvePostAuthDestination } from './loginContinuation';
@@ -11,19 +12,33 @@ import { MfaEnrollWizard } from '../components/mfa/MfaEnrollWizard';
 import { TurnstileWidget, TurnstileWidgetHandle } from '../components/TurnstileWidget';
 import { MfaRequiredResponse, MfaEnrollmentRequiredResponse, OrganizationDto } from '../types/auth';
 import { rememberSignupPlan } from '../lib/signupPlanIntent';
-import {
-  Mail,
-  ArrowRight,
-  ArrowLeft,
-  Loader2,
-  AlertCircle,
-  Clock,
-  Terminal,
-  Sparkles,
-} from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import './login-geek.css';
 
 const PRIVACY_POLICY_URL = 'https://www.accountgo.dev/legal/privacy-policy/';
 const TERMS_OF_USE_URL = 'https://www.accountgo.dev/legal/terms-of-use/';
+
+/** What a ?geek_error= code from /api/auth/geek/callback means to the person. */
+function geekErrorMessage(code: string): string {
+  switch (code) {
+    case 'account_not_found':
+      return 'No Geek Accounting account uses your Geek @ Your Spot email.';
+    case 'account_unavailable':
+      return "This account can't sign in. Contact support.";
+    case 'second_step_required':
+      return 'This account needs its second sign-in step. Sign in with your email code.';
+    case 'no_email':
+      return 'Your Geek @ Your Spot sign-in carries no email address.';
+    case 'expired':
+    case 'nonce_mismatch':
+    case 'code_refused':
+    case 'invalid_token':
+    case 'provider_error':
+      return "That sign-in didn't complete. Try again.";
+    default:
+      return 'Geek @ Your Spot sign-in is unavailable right now. Try again, or use your email code.';
+  }
+}
 
 interface LoginProps {
   initialMode?: 'signin' | 'signup';
@@ -94,12 +109,28 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
     fetchGoogleConfig();
   }, [fetchGoogleConfig]);
 
+  // Sign in with Geek @ Your Spot (GeekOAuth). The server answers whether it is configured; the button is a plain link
+  // to /api/auth/geek/start, and a failed attempt comes back here with ?geek_error=.
+  const [geekEnabled, setGeekEnabled] = useState<boolean>(false);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/auth/geek/status', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : { enabled: false }))
+      .then((data: { enabled?: boolean }) => { if (!cancelled) setGeekEnabled(data.enabled === true); })
+      .catch(() => { if (!cancelled) setGeekEnabled(false); });
+    return () => { cancelled = true; };
+  }, []);
+  useEffect(() => {
+    const code = new URLSearchParams(location.search).get('geek_error');
+    if (code) setErrorMessage(geekErrorMessage(code));
+  }, [location.search]);
+
   const handleGoogleError = (code?: string, errEmail?: string) => {
     setErrorAction(null);
     switch (code) {
       case 'account_not_found': {
         const resolvedEmail = errEmail || email;
-        setErrorMessage(`No AccountGo account uses ${resolvedEmail || 'this email'}.`);
+        setErrorMessage(`No Geek Accounting account uses ${resolvedEmail || 'this email'}.`);
         setErrorAction(
           <button
             type="button"
@@ -529,94 +560,56 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
   };
 
   const isOtpComplete = otp.every((d) => d.length === 1);
-  const modeSwitch = (
-    <div role="tablist" aria-label="Authentication mode" className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--bg-canvas)] ring-1 ring-white/10">
-      {([['signin', 'Sign in'], ['signup', 'Create account']] as const).map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          role="tab"
-          aria-selected={mode === value}
-          onClick={() => {
-            if (mode === value) return;
-            setMode(value);
-            setErrorMessage(null);
-          }}
-          className={`py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-            mode === value
-              ? 'bg-[var(--brand-primary)] text-[var(--brand-text)] shadow'
-              : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
-          }`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
+  const switchMode = (next: 'signin' | 'signup') => {
+    setMode(next);
+    setErrorMessage(null);
+    setErrorAction(null);
+  };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-4 sm:p-6 transition-colors duration-200">
-      {googleProgress && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6" role="status" aria-live="polite" aria-busy="true">
-        <div className="rounded-2xl bg-[var(--bg-surface)] p-8 text-center shadow-2xl">
-          <Loader2 aria-hidden="true" className="mx-auto mb-4 h-8 w-8 animate-spin text-[var(--brand-primary)]" />
-          <p className="font-semibold text-[var(--text-main)]">{googleProgress === 'selecting' ? 'Continue with Google' : 'Signing you in…'}</p>
-          {googleProgress === 'selecting' && <button type="button" className="mt-4 underline text-sm text-[var(--text-secondary)]" onClick={() => { googleAttempt.current = false; setGoogleProgress(null); }}>Cancel</button>}
+    <div className="ag-auth-page">
+      <img src="/geek-logo-white.svg" alt="Geek @ Your Spot" className="ag-auth-logo" width={124} height={51} />
+      {googleProgress && <div className="ag-auth-overlay" role="status" aria-live="polite" aria-busy="true">
+        <div className="ag-auth-card ag-auth-card-center">
+          <Loader2 aria-hidden="true" className="mx-auto mb-4 h-8 w-8 animate-spin" />
+          <p>{googleProgress === 'selecting' ? 'Continue with Google' : 'Signing you in…'}</p>
+          {googleProgress === 'selecting' && <button type="button" className="ag-auth-cancel" onClick={() => { googleAttempt.current = false; setGoogleProgress(null); }}>Cancel</button>}
         </div>
       </div>}
-      <div inert={!!googleProgress} className="w-full max-w-md bg-[var(--bg-surface)] backdrop-blur-2xl rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/80 ring-1 ring-white/10 relative overflow-hidden">
+      <div inert={!!googleProgress} className="ag-auth-card">
         {/* Step 1: Sign In or Sign Up Form */}
         {step === 1 && (
-          <div className="space-y-6 animate-fade-in">
-            <div className="flex justify-center">
-              <div className="w-14 h-14 rounded-2xl bg-[var(--brand-primary)]/15 ring-1 ring-[var(--brand-ring)]/40 flex items-center justify-center">
-                <img src="/accountgo-mark.svg" alt="AccountGo" className="w-9 h-9 rounded-xl" />
-              </div>
-            </div>
-
+          <div>
+            <h1 className="ag-auth-title">{mode === 'signin' ? 'Sign in' : 'Create account'}</h1>
             {typeof location.state?.notice === 'string' && (
-              <p role="status" className="p-3 rounded-xl bg-amber-500/10 text-amber-300 [[data-scheme=light]_&]:bg-amber-100 [[data-scheme=light]_&]:text-amber-900 text-sm">
-                {location.state.notice}
+              <p role="status" className="ag-auth-success">{location.state.notice}</p>
+            )}
+            {invitationToken && (
+              <p className="ag-auth-hint">
+                You are joining a workspace. Use the email address that received the invitation.
               </p>
             )}
+            {mode === 'signin' ? (
+              <p className="ag-auth-hint">We will email you a verification code.</p>
+            ) : (
+              <p className="ag-auth-hint">Create your account. We will email you a verification code.</p>
+            )}
 
-
-            {/* Heading & Subtitle */}
-            <div className="space-y-2 text-center">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-main)]">
-                {mode === 'signin' ? 'Welcome back' : (
-                  <>
-                    Join Account<span className="text-[var(--brand-primary)]">Go</span>
-                  </>
-                )}
-              </h1>
-              <p className="text-sm text-[var(--text-secondary)]">
-                {mode === 'signin'
-                  ? 'Sign in to your existing account. We will email you a verification code.'
-                  : 'New here? Create your account in under a minute.'}
-              </p>
-              {invitationToken && (
-                <p className="text-sm text-[var(--brand-primary)]">
-                  You are joining a workspace. Use the email address that received the invitation; no new workspace will be created.
-                </p>
-              )}
-            </div>
-
-            {/* Error Banner */}
             {errorMessage && (
-              <div
-                role="alert"
-                aria-live="assertive"
-                className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-500/10 text-rose-400 text-xs font-medium ring-1 ring-rose-500/20 animate-fade-in"
-              >
-                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                <div className="flex-1">
-                  <span>{errorMessage}</span>
-                  {errorAction}
-                </div>
+              <div className="ag-auth-error" role="alert" aria-live="assertive">
+                <span>{errorMessage}</span>
+                {errorAction}
+              </div>
+            )}
+
+            {mode === 'signin' && geekEnabled && (
+              <div className="ag-auth-geek">
+                <a href="/api/auth/geek/start" className="ag-auth-geek-button">Sign in with Geek @ Your Spot</a>
               </div>
             )}
 
             {mode === 'signin' && googleConfig?.enabled && googleConfig.clientId && (
+              <div className="ag-auth-google">
               <GoogleSignInButton
                 clientId={googleConfig.clientId}
                 nonce={googleConfig.nonce}
@@ -641,7 +634,7 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({ idToken: credential })
                     });
-                    const data = await res.json();
+                    const data = await readApiJson(res);
                     if (!res.ok) {
                       const code = data?.code || data?.extensions?.code;
                       const errEmail = data?.email || data?.extensions?.email;
@@ -666,50 +659,51 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
                     await handlePostAuthSuccess(undefined, data.organizations);
                   } catch (error) {
                     verificationOwnsNavigation.current = false;
-                    handleGoogleError('unexpected_error');
+                    const message = error instanceof Error ? error.message : '';
+                    if (/accounting service/i.test(message)) {
+                      setErrorMessage(message);
+                    } else {
+                      handleGoogleError('unexpected_error');
+                    }
                   } finally {
                     setGoogleProgress(null);
                     await fetchGoogleConfig();
                   }
                 }}
               />
-            )}
-
-            {mode === 'signin' && googleConfig?.enabled && (
-              <div className="flex items-center gap-4 text-sm text-[var(--text-muted)]" aria-hidden="true">
-                <span className="h-px flex-1 bg-[var(--border-subtle)]" />or<span className="h-px flex-1 bg-[var(--border-subtle)]" />
               </div>
             )}
 
-            {/* Form Mode: SIGN IN */}
-            {mode === 'signin' && (
-              <form onSubmit={handleSendCode} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="email-input"
-                    className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider"
-                  >
-                    Work Email
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      id="email-input"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@company.com"
-                      autoFocus
-                      autoComplete="email"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-[var(--bg-canvas)] text-sm font-medium text-[var(--text-main)] placeholder-[var(--text-muted)] ring-1 ring-white/10 focus:ring-2 focus:ring-[var(--brand-primary)] focus:outline-none transition-all shadow-inner"
-                    />
-                  </div>
-                </div>
+            {mode === 'signin' && googleConfig?.enabled && (
+              <div className="ag-auth-divider" aria-hidden="true">or</div>
+            )}
 
-                {modeSwitch}
-                {/* Turnstile Bot Protection */}
-                <div className="flex justify-center pt-1">
+            {mode === 'signin' && (
+              <form onSubmit={handleSendCode}>
+                <div className="ag-auth-field">
+                  <label htmlFor="email-input">Email</label>
+                  <input
+                    id="email-input"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoFocus
+                    autoComplete="email"
+                  />
+                </div>
+                <label htmlFor="signin-accept-terms" className="ag-auth-field ag-auth-checkbox">
+                  <input
+                    id="signin-accept-terms"
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  />
+                  <span>
+                    I accept the <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href={TERMS_OF_USE_URL} target="_blank" rel="noopener noreferrer">Terms of Use</a>.
+                  </span>
+                </label>
+                <div className="ag-auth-turnstile">
                   <TurnstileWidget
                     ref={signInTurnstileRef}
                     action="login"
@@ -717,86 +711,42 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
                     onExpire={() => setTurnstileToken('')}
                   />
                 </div>
-
-                {/* Privacy and Terms Acceptance Checkbox */}
-                <label
-                  htmlFor="signin-accept-terms"
-                  className="flex items-start gap-2.5 text-xs text-[var(--text-secondary)] pt-1 cursor-pointer select-none"
-                >
-                  <input
-                    id="signin-accept-terms"
-                    type="checkbox"
-                    required
-                    checked={acceptedTerms}
-                    onChange={(e) => setAcceptedTerms(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded bg-[var(--bg-canvas)] border-white/20 text-[var(--brand-primary)] focus:ring-[var(--brand-primary)] focus:ring-offset-0 accent-[var(--brand-primary)] cursor-pointer"
-                  />
-                  <span className="leading-5">
-                    By signing in, you accept the <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--text-primary)]">Privacy Policy</a> and <a href={TERMS_OF_USE_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--text-primary)]">Terms of Use</a>.
-                  </span>
-                </label>
-
-                {/* Submit Button */}
-                <button
-                  type="submit"
-                  disabled={isSending || !email || !acceptedTerms}
-                  aria-busy={isSending}
-                  className="w-full py-3.5 px-4 rounded-xl bg-[var(--brand-primary)] text-[var(--brand-text)] font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[var(--brand-primary)]/25 hover:brightness-110 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer"
-                >
-                  {isSending ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Sending Code...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Send Verification Code</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
+                <button type="submit" disabled={isSending} aria-busy={isSending} className="ag-auth-button">
+                  {isSending ? 'Sending code…' : 'Sign in'}
                 </button>
-
-                <div className="flex flex-col items-center gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={handleEnterExistingCode}
-                    className="text-xs text-[var(--text-secondary)] hover:text-[var(--brand-primary)] transition-colors cursor-pointer"
-                  >
-                    Already have a code? <span className="font-semibold text-[var(--brand-primary)] underline">Enter it here</span>
-                  </button>
-                </div>
+                <p className="ag-auth-footer">
+                  <button type="button" onClick={handleEnterExistingCode}>Already have a code?</button>
+                  {' · '}
+                  <button type="button" onClick={() => switchMode('signup')}>Create account</button>
+                </p>
               </form>
             )}
 
-            {/* Form Mode: SIGN UP */}
             {mode === 'signup' && (
-              <form onSubmit={handleSignUp} className="space-y-4">
-                {/* Email Address */}
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="signup-email"
-                    className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider"
-                  >
-                    Work Email
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      id="signup-email"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="elena@pacificrim.com"
-                      autoComplete="email"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--bg-canvas)] text-sm font-medium text-[var(--text-main)] placeholder-[var(--text-muted)] ring-1 ring-white/10 focus:ring-2 focus:ring-[var(--brand-primary)] focus:outline-none transition-all shadow-inner"
-                    />
-                  </div>
+              <form onSubmit={handleSignUp}>
+                <div className="ag-auth-field">
+                  <label htmlFor="signup-email">Email</label>
+                  <input
+                    id="signup-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="email"
+                  />
                 </div>
-
-                {modeSwitch}
-                {/* Turnstile Bot Protection */}
-                <div className="flex justify-center pt-1">
+                <label htmlFor="signup-accept-terms" className="ag-auth-field ag-auth-checkbox">
+                  <input
+                    id="signup-accept-terms"
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  />
+                  <span>
+                    I accept the <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href={TERMS_OF_USE_URL} target="_blank" rel="noopener noreferrer">Terms of Use</a>.
+                  </span>
+                </label>
+                <div className="ag-auth-turnstile">
                   <TurnstileWidget
                     ref={signUpTurnstileRef}
                     action="signup"
@@ -804,149 +754,46 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
                     onExpire={() => setTurnstileToken('')}
                   />
                 </div>
-
-                {/* Privacy and Terms Acceptance Checkbox */}
-                <label
-                  htmlFor="signup-accept-terms"
-                  className="flex items-start gap-2.5 text-xs text-[var(--text-secondary)] pt-1 cursor-pointer select-none"
-                >
-                  <input
-                    id="signup-accept-terms"
-                    type="checkbox"
-                    required
-                    checked={acceptedTerms}
-                    onChange={(e) => setAcceptedTerms(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded bg-[var(--bg-canvas)] border-white/20 text-[var(--brand-primary)] focus:ring-[var(--brand-primary)] focus:ring-offset-0 accent-[var(--brand-primary)] cursor-pointer"
-                  />
-                  <span className="leading-5">
-                    By signing up, you accept the <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--text-primary)]">Privacy Policy</a> and <a href={TERMS_OF_USE_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--text-primary)]">Terms of Use</a>.
-                  </span>
-                </label>
-
-                {/* Submit Sign Up */}
-                <button
-                  type="submit"
-                  disabled={isSending || !email || !acceptedTerms}
-                  aria-busy={isSending}
-                  className="w-full py-3.5 px-4 rounded-xl bg-[var(--brand-primary)] text-[var(--brand-text)] font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[var(--brand-primary)]/25 hover:brightness-110 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer mt-2"
-                >
-                  {isSending ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Creating Account...</span>
-                    </>
+                <button type="submit" disabled={isSending} aria-busy={isSending} className="ag-auth-button">
+                  {isSending ? 'Creating account…' : 'Create account'}
+                </button>
+                <p className="ag-auth-footer">
+                  {googleConfig?.enabled ? (
+                    <button type="button" onClick={() => switchMode('signin')}>Sign in with Google</button>
                   ) : (
-                    <>
-                      <span>Create Account & Send Code</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
+                    <button type="button" onClick={() => switchMode('signin')}>Already have an account?</button>
                   )}
-                </button>
-
+                </p>
               </form>
-            )}
-
-            {mode === 'signup' && googleConfig?.enabled && (
-              <p className="text-center text-sm text-[var(--text-secondary)] mt-4">
-                Already have an account?{' '}
-                <button
-                  type="button"
-                  className="font-semibold text-[var(--text-main)] underline underline-offset-2 cursor-pointer"
-                  onClick={() => {
-                    setMode('signin');
-                    setErrorMessage(null);
-                    setErrorAction(null);
-                  }}
-                >
-                  Sign in with Google
-                </button>
-              </p>
             )}
           </div>
         )}
 
-        {/* Step 2: Verify Code */}
         {step === 2 && (
-          <div className="space-y-6 animate-fade-in" onPaste={handlePaste}>
-            {/* Brand Mark */}
-            <div className="flex justify-center">
-              <div className="w-14 h-14 rounded-2xl bg-[var(--brand-primary)]/15 ring-1 ring-[var(--brand-ring)]/40 flex items-center justify-center shadow-lg shadow-[var(--brand-primary)]/20">
-                <img
-                  src="/accountgo-mark.svg"
-                  alt="AccountGo"
-                  className="w-9 h-9 rounded-xl"
-                />
-              </div>
-            </div>
-            {/* Heading & Subtitle */}
-            <div className="space-y-1.5 text-center">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-main)]">
-                {mode === 'signup' ? 'Confirm your email' : 'Check your email'}
-              </h1>
-              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                We sent a 6-digit code to{' '}
-                <span className="font-semibold text-[var(--text-main)] break-all">{email}</span>.{' '}
-                {mode === 'signup' ? 'Enter it below to create your account.' : 'Enter it below to sign in.'}
-              </p>
-              <p className="text-xs text-[var(--text-muted)]">
-                Not your email?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep(1);
-                    setErrorMessage(null);
-                  }}
-                  className="font-semibold text-[var(--brand-primary)] underline underline-offset-2 cursor-pointer"
-                >
-                  Go back and change it
-                </button>
-                .
-              </p>
-            </div>
-
-            {/* Error Banner */}
+          <div onPaste={handlePaste}>
+            <h1 className="ag-auth-title">{mode === 'signup' ? 'Confirm your email' : 'Check your email'}</h1>
+            <p className="ag-auth-hint">
+              We sent a 6-digit code to <strong>{email}</strong>.{' '}
+              {mode === 'signup' ? 'Enter it below to create your account.' : 'Enter it below to sign in.'}
+            </p>
             {errorMessage && (
-              <div
-                role="alert"
-                aria-live="assertive"
-                className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-500/10 text-rose-400 text-xs font-medium ring-1 ring-rose-500/20 animate-fade-in"
-              >
-                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                <span className="flex-1">{errorMessage}</span>
-              </div>
+              <div className="ag-auth-error" role="alert" aria-live="assertive">{errorMessage}</div>
             )}
-
-            {/* Dev Mode Code Auto-Fill Banner */}
             {devCode && (
-              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 [[data-scheme=light]_&]:bg-amber-100 [[data-scheme=light]_&]:border-amber-400 [[data-scheme=light]_&]:text-amber-900 text-xs flex items-center justify-between animate-fade-in">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-400 [[data-scheme=light]_&]:text-amber-600 flex-shrink-0" />
-                  <span>
-                    Dev Code: <strong className="font-mono text-sm tracking-wider text-amber-200 [[data-scheme=light]_&]:text-amber-950">{devCode}</strong>
-                  </span>
-                </div>
-                <span className="text-[11px] bg-amber-500/20 [[data-scheme=light]_&]:bg-amber-200 px-2 py-0.5 rounded text-amber-200 [[data-scheme=light]_&]:text-amber-900 font-medium">Auto-filled</span>
-              </div>
+              <p className="ag-auth-success">
+                Dev code: <strong>{devCode}</strong> (auto-filled)
+              </p>
             )}
-
-            {/* 6-Digit OTP Boxes */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)]">
-                <span>Verification code</span>
+            <div className="ag-auth-field">
+              <label>
+                Verification code
                 {expirySeconds > 0 ? (
-                  <span className="text-[11px] text-[var(--text-muted)] flex items-center gap-1 font-mono">
-                    <Clock className="w-3 h-3 text-[var(--text-muted)]" />
-                    <span>Expires in {formatTime(expirySeconds)}</span>
-                  </span>
+                  <span className="ag-auth-expiry">Expires in {formatTime(expirySeconds)}</span>
                 ) : (
-                  <span className="text-[11px] text-rose-400 font-semibold">
-                    Code expired
-                  </span>
+                  <span className="ag-auth-expiry ag-auth-expiry-expired">Code expired</span>
                 )}
-              </div>
-
-              {/* 6 Inputs Grid */}
-              <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
+              </label>
+              <div className="ag-auth-otp">
                 {otp.map((digit, idx) => (
                   <input
                     key={idx}
@@ -963,14 +810,11 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
                     onKeyDown={(e) => handleKeyDown(idx, e)}
                     disabled={isVerifying}
                     aria-label={`Verification code digit ${idx + 1} of 6`}
-                    className="w-full aspect-[4/5] sm:h-16 text-center text-xl sm:text-2xl font-bold font-mono rounded-xl sm:rounded-2xl bg-[var(--bg-canvas)] text-[var(--text-main)] ring-1 ring-white/10 focus:ring-2 focus:ring-[var(--brand-primary)] focus:outline-none transition-all shadow-inner caret-[var(--brand-primary)] disabled:opacity-50"
                   />
                 ))}
               </div>
             </div>
-
-            {/* Turnstile Bot Protection */}
-            <div className="flex justify-center pt-1">
+            <div className="ag-auth-turnstile">
               <TurnstileWidget
                 ref={verifyTurnstileRef}
                 action="verify_otp"
@@ -978,66 +822,38 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
                 onExpire={() => setVerifyTurnstileToken('')}
               />
             </div>
-
-            {/* Verify Action Button */}
             <button
               type="button"
               onClick={() => handleVerifyCode()}
               disabled={!isOtpComplete || isVerifying || expirySeconds === 0}
               aria-busy={isVerifying}
-              className="w-full py-3.5 px-4 rounded-xl bg-[var(--brand-primary)] text-[var(--brand-text)] font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[var(--brand-primary)]/25 hover:brightness-110 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer"
+              className="ag-auth-button"
             >
-              {isVerifying ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Verifying...</span>
-                </>
-              ) : (
-                <>
-                  <span>{mode === 'signup' ? 'Create account' : 'Sign in'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
+              {isVerifying ? 'Verifying…' : mode === 'signup' ? 'Create account' : 'Sign in'}
             </button>
-
-            {/* Bottom Actions: Change Email & Resend Code */}
-            <div className="flex items-center justify-between text-xs pt-2">
+            <p className="ag-auth-footer">
               <button
                 type="button"
                 onClick={() => {
                   setStep(1);
                   setErrorMessage(null);
                 }}
-                className="flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Change email</span>
+                Change email
               </button>
-
+              {' · '}
               <button
                 type="button"
                 onClick={() => handleSendCode()}
                 disabled={resendCooldown > 0 || isSending}
-                className={`transition-colors font-medium cursor-pointer ${
-                  resendCooldown > 0
-                    ? 'text-[var(--text-muted)] cursor-not-allowed'
-                    : 'text-[var(--brand-primary)] hover:underline'
-                }`}
               >
                 {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : 'Resend code'}
               </button>
-            </div>
-
-            {/* Dev Mode Notification */}
+            </p>
             {import.meta.env.DEV && (
-              <div className="p-2.5 rounded-xl bg-[var(--bg-subtle)] text-[11px] text-[var(--text-muted)] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 truncate">
-                  <Terminal className="w-3.5 h-3.5 text-[var(--brand-primary)] flex-shrink-0" />
-                  <span className="truncate">
-                    {devCode ? 'Dev Mode: Code auto-filled from API' : 'Local Dev: Code is logged to API terminal output'}
-                  </span>
-                </div>
-              </div>
+              <p className="ag-auth-hint">
+                {devCode ? 'Dev mode: code auto-filled from API' : 'Local dev: code is logged to API terminal output'}
+              </p>
             )}
           </div>
         )}

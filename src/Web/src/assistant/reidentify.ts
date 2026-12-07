@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Client-side re-identification for AccountGo Assistant replies.
+ * Client-side re-identification for Geek Accounting Assistant replies.
  *
  * MCP tool outputs replace customer/vendor/person/bank names with session-scoped
  * opaque tokens (`<role>-<8 or 12 uppercase hex>`, e.g. `C-7F3A2B10`).
- * This module resolves those tokens through AccountGo's authenticated re-identification
+ * This module resolves those tokens through Geek Accounting's authenticated re-identification
  * endpoint (`POST /api/ai/chat/sessions/{sessionId}/reidentify`) and swaps them back
  * to real names on the user's screen only, without modifying text stored at Anter.
  */

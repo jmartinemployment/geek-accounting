@@ -20,6 +20,8 @@ import { refreshWorkspaceAccess, throttledRefresh } from '../lib/permissionRefre
 import { useActionDenialRefresh } from '../lib/useActionDenialRefresh';
 import { ActionDenialRegion } from '../components/ActionDenialRegion';
 import { useWorkspaceLoss } from '../lib/useWorkspaceLoss';
+import { workspaceLogoUrl } from '../components/WorkspaceBrandMark';
+import { ThemeId, SchemeId } from '../themes';
 
 export function evaluateHasPermission(
   userPermissions: readonly string[] | undefined,
@@ -118,11 +120,7 @@ export const OrgLayout: React.FC = () => {
           currency: organization.currency,
           activationState: organization.activationState || 'active',
           pendingPlan: organization.pendingPlan ?? null,
-          avatarBg: 'bg-gradient-to-br from-emerald-500 to-teal-600',
-          whitelabel: {
-            themeId: 'accountgo',
-            brandName: organization.name,
-          },
+          avatarBg: 'bg-[var(--brand-primary)]',
           subscription: {
             planId: organization.plan,
             planName: organization.plan.charAt(0).toUpperCase() + organization.plan.slice(1),
@@ -163,6 +161,14 @@ export const OrgLayout: React.FC = () => {
           operatingPolicy?: OrgDetails['operatingPolicy'];
           activationState?: string;
           pendingPlan?: string | null;
+          whitelabel?: {
+            themeId?: string | null;
+            schemeId?: string | null;
+            brandName?: string | null;
+            primaryColor?: string | null;
+            hasLogo?: boolean;
+            logoRevision?: number;
+          } | null;
         };
         if (mounted) {
           const resolvedOrg: OrgDetails = {
@@ -180,6 +186,15 @@ export const OrgLayout: React.FC = () => {
             operatingPolicy: current.operatingPolicy ?? null,
             activationState: current.activationState || match.activationState || 'active',
             pendingPlan: current.pendingPlan !== undefined ? current.pendingPlan : (match.pendingPlan ?? null),
+            whitelabel: current.whitelabel
+              ? {
+                  themeId: (current.whitelabel.themeId as ThemeId | undefined) || undefined,
+                  schemeId: (current.whitelabel.schemeId as SchemeId | undefined) || undefined,
+                  brandName: current.whitelabel.brandName || undefined,
+                  primaryColor: current.whitelabel.primaryColor || undefined,
+                  logoUrl: workspaceLogoUrl(current.whitelabel.hasLogo, current.whitelabel.logoRevision),
+                }
+              : match.whitelabel,
             subscription: {
               planId: current.plan,
               planName: current.plan.charAt(0).toUpperCase() + current.plan.slice(1),
@@ -340,17 +355,17 @@ export const OrgLayout: React.FC = () => {
   // 1. Loading Skeleton State (Border-Less)
   if (loading) {
     return (
-      <div className="flex h-dvh w-screen items-center justify-center bg-slate-950 text-slate-400 p-4 safe-area-all">
+      <div className="flex h-dvh w-screen items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-muted)] p-4 safe-area-all">
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center shadow-lg shadow-emerald-500/10 animate-pulse">
-              <Building2 className="w-6 h-6 text-emerald-400" />
+            <div className="w-12 h-12 rounded-2xl bg-[var(--brand-subtle)] flex items-center justify-center shadow-lg animate-pulse">
+              <Building2 className="w-6 h-6 text-[var(--brand-primary)]" />
             </div>
-            <RefreshCw className="w-4 h-4 text-emerald-400 animate-spin absolute -bottom-1 -right-1" />
+            <RefreshCw className="w-4 h-4 text-[var(--brand-primary)] animate-spin absolute -bottom-1 -right-1" />
           </div>
           <div className="text-center">
-            <h3 className="text-sm font-semibold text-slate-200">Loading workspace</h3>
-            <p className="text-xs text-slate-500 font-mono mt-0.5">/org/{orgSlug}</p>
+            <h3 className="text-sm font-semibold text-[var(--text-main)]">Loading workspace</h3>
+            <p className="text-xs text-[var(--text-muted)] font-mono mt-0.5">/org/{orgSlug}</p>
           </div>
         </div>
       </div>
@@ -360,20 +375,20 @@ export const OrgLayout: React.FC = () => {
   // 2. Organization Not Found State (Border-Less Surface)
   if (!currentOrg) {
     return (
-      <div className="flex h-dvh w-screen items-center justify-center bg-slate-950 p-4 sm:p-6 text-slate-200 safe-area-all">
-        <div className="max-w-md w-full bg-slate-900/90 backdrop-blur-2xl rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/80 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto mb-4 shadow-sm">
+      <div className="flex h-dvh w-screen items-center justify-center bg-[var(--bg-canvas)] p-4 sm:p-6 text-[var(--text-main)] safe-area-all">
+        <div className="max-w-md w-full bg-[var(--bg-surface)] rounded-lg p-6 sm:p-8 shadow-2xl text-center border border-[var(--border-subtle)] border-t-4 border-t-[var(--brand-primary)]">
+          <div className="w-14 h-14 rounded-lg bg-[var(--brand-subtle)] text-[var(--brand-primary)] flex items-center justify-center mx-auto mb-4 shadow-sm">
             <AlertCircle className="w-7 h-7" />
           </div>
-          <h2 className="text-xl font-bold text-white mb-1">Organization Not Found</h2>
-          <p className="text-sm text-slate-400 mb-6 leading-relaxed">
-            The workspace <code className="px-2 py-0.5 rounded-full bg-slate-800 text-rose-300 font-mono text-xs">/org/{orgSlug}</code> does not exist or you do not have permission to access it.
+          <h2 className="text-xl font-bold text-[var(--text-main)] mb-1">Organization Not Found</h2>
+          <p className="text-sm text-[var(--text-secondary)] mb-6 leading-relaxed">
+            The workspace <code className="px-2 py-0.5 rounded-full bg-[var(--bg-subtle)] text-[var(--brand-primary)] font-mono text-xs">/org/{orgSlug}</code> does not exist or you do not have permission to access it.
           </p>
 
           <div className="space-y-3">
             <Link
               to="/select-org"
-              className="w-full h-11 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-emerald-500/20 active:scale-[0.98]"
+              className="w-full h-11 inline-flex items-center justify-center gap-2 px-4 rounded btn-primary text-sm active:scale-[0.98]"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Browse Available Workspaces</span>

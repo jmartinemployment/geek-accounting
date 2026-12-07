@@ -109,7 +109,7 @@ namespace Api.Service
         {
             var currency = InvoiceFormat.CurrencyCode(currencyCode);
             var number = InvoiceFormat.Number(invoice);
-            var seller = string.IsNullOrWhiteSpace(invoice.Seller.Name) ? "AccountGo" : invoice.Seller.Name.Trim();
+            var seller = string.IsNullOrWhiteSpace(invoice.Seller.Name) ? "Geek Accounting" : invoice.Seller.Name.Trim();
             var customer = string.IsNullOrWhiteSpace(invoice.CustomerName) ? null : invoice.CustomerName.Trim();
             var total = invoice.TotalAmountAfterTax ?? invoice.Amount;
             var paidInFull = invoice.BalanceDue <= 0.005m && total > 0;
@@ -248,7 +248,7 @@ namespace Api.Service
             h.Append(E(ctx.Seller));
             if (ctx.Contact.Length > 0)
                 h.Append($" · {E(ctx.Contact)}");
-            h.Append("<br>Sent with AccountGo</td></tr>");
+            h.Append("<br>Sent with Geek Accounting</td></tr>");
 
             h.Append("</table></td></tr></table></body></html>");
             return h.ToString();
@@ -276,7 +276,7 @@ namespace Api.Service
             t.AppendLine().AppendLine("--").AppendLine(ctx.Seller);
             if (ctx.Contact.Length > 0)
                 t.AppendLine(ctx.Contact);
-            t.Append("Sent with AccountGo");
+            t.Append("Sent with Geek Accounting");
             return t.ToString();
         }
 

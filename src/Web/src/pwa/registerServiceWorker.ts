@@ -19,7 +19,7 @@ export function registerServiceWorker(): void {
     navigator.serviceWorker
       .register('/sw.js')
       .catch((error) => {
-        console.warn('AccountGo PWA: Service worker registration failed:', error);
+        console.warn('Geek Accounting PWA: Service worker registration failed:', error);
       });
   });
 }

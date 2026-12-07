@@ -30,16 +30,98 @@ export interface ThemeDefinition {
   label: string;
   description: string;
   previewColor: string;
+  shortLabel?: string;
   colors: {
     dark: ThemeColors;
     light: ThemeColors;
   };
 }
 
+const COLOR_CSS_VARS: readonly [keyof ThemeColors, string][] = [
+  ['bgCanvas', '--bg-canvas'],
+  ['bgSurface', '--bg-surface'],
+  ['bgSurfaceHover', '--bg-surface-hover'],
+  ['bgSubtle', '--bg-subtle'],
+  ['bgSidebar', '--bg-sidebar'],
+  ['bgHeader', '--bg-header'],
+  ['textMain', '--text-main'],
+  ['textSecondary', '--text-secondary'],
+  ['textMuted', '--text-muted'],
+  ['brandPrimary', '--brand-primary'],
+  ['brandHover', '--brand-hover'],
+  ['brandText', '--brand-text'],
+  ['brandSubtle', '--brand-subtle'],
+  ['brandRing', '--brand-ring'],
+  ['accent', '--accent'],
+];
+
+const GEEK_SANS = "'Figtree', ui-sans-serif, system-ui, sans-serif";
+const GEEK_DISPLAY = "'Sora', ui-sans-serif, system-ui, sans-serif";
+const ACCOUNTGO_SANS = "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif";
+
+export function applyThemeCssVars(root: HTMLElement, colors: ThemeColors): void {
+  for (const [key, name] of COLOR_CSS_VARS) {
+    root.style.setProperty(name, colors[key]);
+  }
+}
+
+export function applyThemeFonts(root: HTMLElement, themeId: string): void {
+  if (themeId === 'geek') {
+    root.style.setProperty('--font-sans', GEEK_SANS);
+    root.style.setProperty('--font-display', GEEK_DISPLAY);
+    return;
+  }
+  root.style.setProperty('--font-sans', ACCOUNTGO_SANS);
+  root.style.setProperty('--font-display', ACCOUNTGO_SANS);
+}
+
 export const THEMES: readonly ThemeDefinition[] = [
   {
+    id: 'geek',
+    label: 'Geek @ Your Spot',
+    shortLabel: 'Geek',
+    description: 'Navy #0B162A chrome, brand-blue #023059 surfaces, orange accent',
+    previewColor: '#023059',
+    colors: {
+      dark: {
+        bgCanvas: '#0B162A',
+        bgSurface: '#023059',
+        bgSurfaceHover: '#024059',
+        bgSubtle: '#0B162A',
+        bgSidebar: '#0B162A',
+        bgHeader: '#0B162A',
+        textMain: '#ffffff',
+        textSecondary: 'rgba(255, 255, 255, 0.72)',
+        textMuted: 'rgba(255, 255, 255, 0.55)',
+        brandPrimary: '#C83803',
+        brandHover: '#8C4E2A',
+        brandText: '#ffffff',
+        brandSubtle: 'rgba(200, 56, 3, 0.16)',
+        brandRing: 'rgba(200, 56, 3, 0.40)',
+        accent: '#C83803',
+      },
+      light: {
+        bgCanvas: '#ffffff',
+        bgSurface: '#ffffff',
+        bgSurfaceHover: '#f4f6f8',
+        bgSubtle: '#f4f6f8',
+        bgSidebar: '#0B162A',
+        bgHeader: '#ffffff',
+        textMain: '#0B162A',
+        textSecondary: '#023059',
+        textMuted: '#025E73',
+        brandPrimary: '#C83803',
+        brandHover: '#8C4E2A',
+        brandText: '#ffffff',
+        brandSubtle: 'rgba(200, 56, 3, 0.10)',
+        brandRing: 'rgba(200, 56, 3, 0.25)',
+        accent: '#023059',
+      },
+    },
+  },
+  {
     id: 'accountgo',
-    label: 'AccountGo Emerald',
+    label: 'Geek Accounting Emerald',
     description: 'Clean mint emerald brand on deep obsidian or crisp snow',
     previewColor: '#10b981',
     colors: {
@@ -251,10 +333,10 @@ export const THEMES: readonly ThemeDefinition[] = [
 
 export type ThemeId = (typeof THEMES)[number]['id'];
 
-export const DEFAULT_THEME: ThemeId = 'accountgo';
+export const DEFAULT_THEME: ThemeId = 'geek';
 export const DEFAULT_SCHEME: SchemeId = 'dark';
-export const THEME_STORAGE_KEY = 'accountgo:theme';
-export const SCHEME_STORAGE_KEY = 'accountgo:scheme';
+export const THEME_STORAGE_KEY = 'geekatyourspot:theme';
+export const SCHEME_STORAGE_KEY = 'geekatyourspot:scheme';
 
 export function isThemeId(value: unknown): value is ThemeId {
   return typeof value === 'string' && THEMES.some((t) => t.id === value);
