@@ -576,7 +576,8 @@ namespace Api.Authorization
             if ((_tenantContext.IsResolved || companyId.HasValue) && resolvedCompanyId.HasValue)
             {
                 if (_tenantContext.ActorDomain == ActorTrustDomain.ScopedService &&
-                    (string.IsNullOrWhiteSpace(effectiveUserId) || effectiveUserId == "system:scoped-service"))
+                    (string.IsNullOrWhiteSpace(effectiveUserId) || effectiveUserId == "system:scoped-service" ||
+                     Api.Service.GeekCater.GeekCaterOptions.IsActorId(effectiveUserId)))
                 {
                     var scopedPermissions = _tenantContext.Permissions != null
                         ? new HashSet<string>(_tenantContext.Permissions, StringComparer.OrdinalIgnoreCase)

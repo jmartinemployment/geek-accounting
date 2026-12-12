@@ -16,7 +16,9 @@ namespace Api.Controllers
 {
     /// <summary>
     /// Sign in with Geek @ Your Spot (GeekOAuth). The browser is sent to GeekOAuth, comes back to /api/auth/geek/callback,
-    /// and is signed in to the AccountGo user with the same email. Nobody is created here: the email must already have an account.
+    /// and is signed in to the AccountGo user with the same email. The GeekOAuth subject is recorded on that user
+    /// as a "geekoauth" external login; a subject already recorded on another user is refused.
+    /// Nobody is created here: the email must already have an account.
     /// The session is the same one an email code or Google opens; the browser picks it up with its usual refresh on load.
     /// </summary>
     public partial class AuthController
@@ -30,13 +32,14 @@ namespace Api.Controllers
 
         [AllowAnonymous]
         [HttpGet("geek/start")]
-        public async Task<IActionResult> GeekStart(CancellationToken ct)
+        public async Task<IActionResult> GeekStart([FromQuery] string? returnTo, CancellationToken ct)
         {
             var signIn = GeekSignIn();
             if (!signIn.Enabled)
                 return NotFound(CreateProblemDetails("Sign-in unavailable", "Geek @ Your Spot sign-in is not configured on this server.", StatusCodes.Status404NotFound, "geek_disabled"));
 
-            var attempt = GeekOAuthAttempt.New();
+            // returnTo: a path on this web app to land on after signing in (anything else is ignored).
+            var attempt = GeekOAuthAttempt.New(returnTo);
             Uri authorize;
             try
             {
@@ -112,6 +115,11 @@ namespace Api.Controllers
             if (mfa.Result != MfaGateResult.NotRequired)
                 return await GeekFailure("second_step_required", user.Id);
 
+            // Remember which GeekOAuth person this is, so a connection that person started can be approved here.
+            var linkFailure = await GeekOAuthLogins.LinkAsync(_userManager, user, identity.Subject);
+            if (linkFailure is not null)
+                return await GeekFailure(linkFailure, user.Id);
+
             var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
             var userAgent = Request.Headers.UserAgent.ToString();
             var session = await _sessionService.CreateSessionForUserAsync(user, ip, userAgent, amr: "geekoauth");
@@ -120,7 +128,7 @@ namespace Api.Controllers
 
             SetRefreshTokenCookie(session.RawRefreshToken, session.Response.SessionExpiresAt);
             await AuditAsync("auth.signin.success", "success", user.Id, new { method = "geekoauth" });
-            return Redirect("/");
+            return Redirect(GeekOAuthAttempt.SafeReturnTo(attempt.ReturnTo) ?? "/");
         }
 
         private async Task<IActionResult> GeekFailure(string reason, string? userId = null)

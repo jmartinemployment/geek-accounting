@@ -631,6 +631,9 @@ namespace AccountGo.BackendTests
                 "WorkspaceApprovalPolicyResolver.cs",
                 "WorkspaceInitializationApplicator.cs",
                 "TenantResolutionMiddleware.cs",
+                // Geek-Cater events: turns a save's own rows into events by explicit id, inside that save, and
+                // writes them only to subscriptions of the workspaces the save touched.
+                "GeekCaterEventOutbox.cs",
                 // Durable policy evidence and the committed-invariant recovery sweep read and mark by
                 // explicit companyId across tenants (operator-level committed-state detection), never
                 // serving tenant data to a request.

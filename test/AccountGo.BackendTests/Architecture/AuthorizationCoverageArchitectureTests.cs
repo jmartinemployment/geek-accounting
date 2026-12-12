@@ -417,6 +417,7 @@ namespace AccountGo.BackendTests.Architecture
             ["src/Api/Controllers/SubscriptionController.cs"] = "governance: subscription administration",
             ["src/Api/Controllers/WorkspaceInvitationsController.cs"] = "governance: workspace invitation authorization",
             ["src/Api/Controllers/WorkspaceMembersController.cs"] = "governance: member management, roles, and ownership transfer",
+            ["src/Api/Controllers/GeekCaterIntegrationController.cs"] = "governance: only a workspace owner or admin may connect Geek-Cater to it",
         };
 
         private static readonly IReadOnlyDictionary<string, string> AllowedWebFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)

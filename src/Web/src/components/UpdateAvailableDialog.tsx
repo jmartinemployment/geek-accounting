@@ -24,7 +24,8 @@ function isAuthRoute(pathname: string): boolean {
     pathname === '/login' ||
     pathname === '/signup' ||
     pathname.startsWith('/invite') ||
-    pathname === '/cli/authorize'
+    pathname === '/cli/authorize' ||
+    pathname === '/integrations/geek-cater/connect'
   );
 }
 

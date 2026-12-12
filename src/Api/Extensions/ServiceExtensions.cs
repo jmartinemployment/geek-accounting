@@ -1,3 +1,4 @@
+using Api.Service.GeekCater;
 using System.IO;
 using System.Security.Claims;
 using System.Text;
@@ -111,9 +112,10 @@ namespace Api.Extensions
 
             services.AddAuthentication(opt =>
             {
-                opt.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                // AccountGo's own bearer tokens, or a GeekOAuth token issued to Geek-Cater (chosen by the token's issuer).
+                opt.DefaultAuthenticateScheme = Api.Service.GeekCater.GeekCaterOptions.SelectorScheme;
                 opt.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer(options =>
+            }).AddGeekCater().AddJwtBearer(options =>
             {
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
@@ -199,7 +201,8 @@ namespace Api.Extensions
                 {
                     options.UseSqlite(sqliteConnection, o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery));
                     options.AddInterceptors(sp.GetRequiredService<ServerTimingDbCommandInterceptor>(),
-                        sp.GetRequiredService<RecordChangeInterceptor>());
+                        sp.GetRequiredService<RecordChangeInterceptor>(),
+                        new Api.Data.GeekCaterOutboxTransactionInterceptor());
                     ConfigureEfDiagnostics(options, configuration, environment);
                 });
 
@@ -233,7 +236,8 @@ namespace Api.Extensions
                         npgsql.MigrationsHistoryTable("__AccountGoApiMigrations");
                     });
                     options.AddInterceptors(sp.GetRequiredService<ServerTimingDbCommandInterceptor>(),
-                        new WriteLockTransactionInterceptor(), sp.GetRequiredService<RecordChangeInterceptor>());
+                        new WriteLockTransactionInterceptor(), sp.GetRequiredService<RecordChangeInterceptor>(),
+                        new Api.Data.GeekCaterOutboxTransactionInterceptor());
                     ConfigureEfDiagnostics(options, configuration, environment);
                 });
 

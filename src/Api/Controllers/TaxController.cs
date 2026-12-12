@@ -25,6 +25,7 @@ namespace Api.Controllers
 
         [HttpGet]
         [RequireOperation(AccessOperationCatalog.TaxSettingsView)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult List() => Ok(_adminService.ListTaxSettings());
 
         [HttpPost]

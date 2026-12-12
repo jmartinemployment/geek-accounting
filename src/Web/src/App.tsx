@@ -9,6 +9,7 @@ import SelectOrg from './pages/SelectOrg';
 import CreateOrgPage from './pages/CreateOrg/CreateOrgPage';
 import Login from './pages/Login';
 import CliAuthorize from './pages/CliAuthorize';
+import GeekCaterConnect from './pages/GeekCaterConnect';
 import Invitation from './pages/Invitation';
 import { Invoices } from './pages/Invoices';
 import { InvoiceEdit } from './pages/InvoiceEdit';
@@ -474,6 +475,10 @@ export const appRoutes: RouteObject[] = [
   {
     path: '/cli/authorize',
     element: <CliAuthorize />,
+  },
+  {
+    path: '/integrations/geek-cater/connect',
+    element: <GeekCaterConnect />,
   },
   {
     path: '/invite',

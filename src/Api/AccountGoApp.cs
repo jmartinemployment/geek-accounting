@@ -241,6 +241,16 @@ public static class AccountGoApp
         builder.Services.AddScoped<IAccountService, AccountService>();
         builder.Services.AddScoped<Api.Service.SalesInvoicePresentation>();
         builder.Services.AddHostedService<Api.Service.StartupWarmup>();
+        // Geek-Cater events: woken by commits, Postgres NOTIFY and per-delivery retry timers (no polling).
+        builder.Services.TryAddSingleton<Api.Service.GeekCater.GeekCaterDeliveryOptions>();
+        // The outbox owns retries (per event, in order, with its own backoff), so this client must not retry or
+        // trip a shared circuit breaker of its own.
+#pragma warning disable EXTEXP0001
+        builder.Services.AddHttpClient(Api.Service.GeekCater.GeekCaterDeliveryOptions.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(15))
+            .RemoveAllResilienceHandlers();
+#pragma warning restore EXTEXP0001
+        builder.Services.AddSingleton<Api.Service.GeekCater.GeekCaterDispatcher>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<Api.Service.GeekCater.GeekCaterDispatcher>());
         builder.Services.AddHostedService<Api.Service.WorkspaceInvariantRecoveryScanner>();
         builder.Services.AddHostedService<Api.Service.LinkedEntryIntegrityScanner>();
         builder.Services.Configure<Api.Options.AuditRetentionOptions>(
@@ -690,6 +700,7 @@ public static class AccountGoApp
         app.UseRateLimiter();
 
         app.UseAuthentication();
+        app.UseMiddleware<Api.Middleware.GeekCaterAccessMiddleware>();
         app.UseMiddleware<Api.Middleware.TenantResolutionMiddleware>();
         app.UseMiddleware<Api.Middleware.EntitlementsVersionMiddleware>();
         app.UseAuthorization();

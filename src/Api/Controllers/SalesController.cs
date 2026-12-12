@@ -278,6 +278,7 @@ namespace Api.Controllers
         [HttpGet]
         [Route("Clients")] // api/Sales/Clients
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesCustomersView)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult Clients()
         {
             var clients = _db.Customers.Include(c => c.Party)
@@ -293,6 +294,7 @@ namespace Api.Controllers
         [HttpGet]
         [Route("Client")] // api/Sales/Client?id=
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesCustomersView)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult Client([Dto.Common.PublicId("cus")] int id)
         {
             var customer = _db.Customers.Include(c => c.Party).FirstOrDefault(c => c.Id == id && c.Party != null);
@@ -376,6 +378,7 @@ namespace Api.Controllers
         [HttpPost]
         [Route("SaveClient")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesCustomersManage)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult SaveClient([FromBody] Dto.Sales.Client clientDto)
         {
             var name = Blank(clientDto.Name);
@@ -442,6 +445,7 @@ namespace Api.Controllers
         [HttpPost]
         [Route("ClientContact")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesCustomersManage)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult ClientContact([Dto.Common.PublicId("cus")] int clientId, [FromBody] Dto.Common.ContactPersonDto contactDto)
         {
             _tenantGuard.EnsureOwned<Core.Domain.Sales.Customer>(clientId, nameof(clientId));
@@ -509,6 +513,7 @@ namespace Api.Controllers
         [HttpPost]
         [Route("SetClientBillToContact")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesCustomersManage)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult SetClientBillToContact([Dto.Common.PublicId("cus")] int clientId, [Dto.Common.PublicId("cont")] int? contactId = null)
         {
             _tenantGuard.EnsureOwned<Core.Domain.Sales.Customer>(clientId, nameof(clientId));
@@ -538,6 +543,7 @@ namespace Api.Controllers
         [HttpPost]
         [Route("SetClientPrimaryContact")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesCustomersManage)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult SetClientPrimaryContact([Dto.Common.PublicId("cus")] int clientId, [Dto.Common.PublicId("cont")] int contactId)
         {
             _tenantGuard.EnsureOwned<Core.Domain.Sales.Customer>(clientId, nameof(clientId));
@@ -767,6 +773,7 @@ namespace Api.Controllers
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesCustomersView)]
         [HttpGet]
         [Route("Customers")] // api/Sales/Customers
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult Customers()
         {
             IList<Dto.Sales.Customer> customersDto = new List<Dto.Sales.Customer>();
@@ -912,6 +919,7 @@ namespace Api.Controllers
         [HttpGet]
         [Route("SalesInvoice")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesInvoicesView)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult SalesInvoice([Dto.Common.PublicId("inv")] int id)
         {
             try
@@ -1423,6 +1431,7 @@ namespace Api.Controllers
         [HttpGet]
         [Route("SalesInvoices")] // api/Sales/SalesInvoices, or ?customerId= for one client's
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesInvoicesView)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult SalesInvoices([Dto.Common.PublicId("cus")] int? customerId = null)
         {
             var salesInvoices = _salesService.GetSalesInvoices()
@@ -1525,6 +1534,7 @@ namespace Api.Controllers
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesReceiptsView)]
         [HttpGet]
         [Route("SalesReceipts")] // api/Sales/SalesReceipts
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult SalesReceipts()
         {
             var salesReceipts = _salesService.GetSalesReceipts();
@@ -1853,6 +1863,7 @@ namespace Api.Controllers
         [HttpPost]
         [Route("SaveSalesInvoice")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesInvoicesCreate)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult SaveSalesInvoice([FromBody] Dto.Sales.SalesInvoice salesInvoiceDto)
         {
             string[]? errors = null;
@@ -2427,6 +2438,7 @@ namespace Api.Controllers
         [HttpPost]
         [Route("RecordPayment")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesReceiptsCreate)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult RecordPayment([FromBody] RecordInvoicePaymentDto paymentDto)
         {
             try

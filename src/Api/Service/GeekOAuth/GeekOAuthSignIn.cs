@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
@@ -57,10 +58,27 @@ public sealed record GeekOAuthOptions(Uri Issuer, string ClientId, string Client
 /// <summary>The person GeekOAuth signed in. Email is how an AccountGo user is found.</summary>
 public sealed record GeekOAuthIdentity(string Subject, string Email, string? Name);
 
-/// <summary>One sign-in attempt: kept in a protected cookie between the redirect out and the callback.</summary>
-public sealed record GeekOAuthAttempt(string State, string Nonce, string CodeVerifier)
+/// <summary>
+/// One sign-in attempt: kept in a protected cookie between the redirect out and the callback.
+/// ReturnTo is a path on this web app to land on afterwards (checked by <see cref="SafeReturnTo"/>).
+/// </summary>
+public sealed record GeekOAuthAttempt(string State, string Nonce, string CodeVerifier, string? ReturnTo = null)
 {
-    public static GeekOAuthAttempt New() => new(Random(), Random(), Random());
+    public static GeekOAuthAttempt New(string? returnTo = null) => new(Random(), Random(), Random(), SafeReturnTo(returnTo));
+
+    /// <summary>A same-origin path ("/x?y"), or null. Anything with a scheme, host, "//" or a backslash is dropped.</summary>
+    public static string? SafeReturnTo(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Length > 1000)
+            return null;
+        value = value.Trim();
+        if (value[0] != '/' || value.StartsWith("//", StringComparison.Ordinal) || value.Contains('\\')
+            || value.Any(char.IsControl))
+            return null;
+        if (!Uri.TryCreate(value, UriKind.Relative, out _))
+            return null;
+        return value;
+    }
 
     public string CodeChallenge() =>
         WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(CodeVerifier)));
@@ -206,4 +224,30 @@ public sealed class GeekOAuthSignIn
 
     private GeekOAuthOptions Options() =>
         _options ?? throw new GeekOAuthException("disabled", "Geek @ Your Spot sign-in is not configured on this server.");
+}
+
+/// <summary>
+/// Records the GeekOAuth subject on the AccountGo user as an external login ("geekoauth"), so later checks can tell
+/// which GeekOAuth person this user is. One GeekOAuth person per user and one user per GeekOAuth person.
+/// </summary>
+public static class GeekOAuthLogins
+{
+    public const string Provider = "geekoauth";
+    public const string DisplayName = "GeekOAuth";
+
+    /// <summary>Null when the subject is (now) linked to this user; otherwise the sign-in failure reason.</summary>
+    public static async Task<string?> LinkAsync(
+        Microsoft.AspNetCore.Identity.UserManager<Api.Data.ApplicationUser> users, Api.Data.ApplicationUser user, string subject)
+    {
+        var linked = await users.FindByLoginAsync(Provider, subject).ConfigureAwait(false);
+        if (linked is not null)
+            return linked.Id == user.Id ? null : "geek_identity_in_use";
+
+        var logins = await users.GetLoginsAsync(user).ConfigureAwait(false);
+        if (logins.Any(l => string.Equals(l.LoginProvider, Provider, StringComparison.Ordinal)))
+            return "geek_identity_mismatch";
+
+        var added = await users.AddLoginAsync(user, new Microsoft.AspNetCore.Identity.UserLoginInfo(Provider, subject, DisplayName)).ConfigureAwait(false);
+        return added.Succeeded ? null : "geek_identity_in_use";
+    }
 }

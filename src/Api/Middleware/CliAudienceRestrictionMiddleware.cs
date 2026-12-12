@@ -22,7 +22,8 @@ public sealed class CliAudienceRestrictionMiddleware
         "/api/auth/password",
         "/api/auth/mfa",
         "/api/auth/sessions",
-        "/api/security/"
+        "/api/security/",
+        "/api/integrations/geek-cater"
     };
 
     private readonly RequestDelegate _next;

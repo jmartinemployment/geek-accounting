@@ -152,6 +152,7 @@ namespace Api.Data.Schema
                 EnsureRecordChanges(connection);
                 EnsureAuditEvidenceIntegrity(connection);
                 EnsureYearEndCloseEvidence(connection);
+                EnsureGeekCaterTables(connection);
                 // Last, so every table the steps above create already exists and gets its PublicId column.
                 EnsurePublicIds(connection, logger);
             }
@@ -846,6 +847,89 @@ WHERE ""DisabledModulesJson"" IS NULL
             EnsurePersonalBooksTables(connection);
             EnsureLinkedEntryPairs(connection);
             EnsureCreditsReturnsRefundsSchema(connection);
+        }
+
+        /// <summary>Geek-Cater connect requests and the grants they create (one live grant per business).</summary>
+        private static void EnsureGeekCaterTables(DbConnection connection)
+        {
+            if (!TableExists(connection, "Company"))
+                return;
+            string[] statements =
+            {
+                @"CREATE TABLE IF NOT EXISTS ""GeekCaterConnectRequests"" (
+                    ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_GeekCaterConnectRequests"" PRIMARY KEY AUTOINCREMENT,
+                    ""RequestId"" TEXT NOT NULL,
+                    ""ClientId"" TEXT NOT NULL,
+                    ""BusinessId"" TEXT NOT NULL,
+                    ""BusinessName"" TEXT NOT NULL,
+                    ""AdminSub"" TEXT NOT NULL,
+                    ""RedirectUrl"" TEXT NOT NULL,
+                    ""CreatedAt"" TEXT NOT NULL,
+                    ""ExpiresAt"" TEXT NOT NULL,
+                    ""ConsumedAt"" TEXT NULL,
+                    ""Status"" TEXT NOT NULL,
+                    ""ApprovedCompanyId"" INTEGER NULL,
+                    ""ApprovedByUserId"" TEXT NULL
+                );",
+                @"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_GeekCaterConnectRequests_RequestId"" ON ""GeekCaterConnectRequests"" (""RequestId"");",
+                @"CREATE INDEX IF NOT EXISTS ""IX_GeekCaterConnectRequests_ExpiresAt"" ON ""GeekCaterConnectRequests"" (""ExpiresAt"");",
+                @"CREATE TABLE IF NOT EXISTS ""GeekCaterGrants"" (
+                    ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_GeekCaterGrants"" PRIMARY KEY AUTOINCREMENT,
+                    ""ClientId"" TEXT NOT NULL,
+                    ""CateringBusinessId"" TEXT NOT NULL,
+                    ""CompanyId"" INTEGER NOT NULL,
+                    ""GrantedByUserId"" TEXT NOT NULL,
+                    ""GrantedAt"" TEXT NOT NULL,
+                    ""RevokedAt"" TEXT NULL,
+                    CONSTRAINT ""FK_GeekCaterGrants_Company_CompanyId"" FOREIGN KEY (""CompanyId"") REFERENCES ""Company"" (""Id"") ON DELETE CASCADE
+                );",
+                @"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_GeekCaterGrants_Live"" ON ""GeekCaterGrants"" (""ClientId"", ""CateringBusinessId"") WHERE ""RevokedAt"" IS NULL;",
+                @"CREATE INDEX IF NOT EXISTS ""IX_GeekCaterGrants_CompanyId"" ON ""GeekCaterGrants"" (""CompanyId"");",
+                @"CREATE TABLE IF NOT EXISTS ""GeekCaterSubscriptions"" (
+                    ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_GeekCaterSubscriptions"" PRIMARY KEY AUTOINCREMENT,
+                    ""SubscriptionId"" TEXT NOT NULL,
+                    ""ClientId"" TEXT NOT NULL,
+                    ""BusinessId"" TEXT NOT NULL,
+                    ""CompanyId"" INTEGER NOT NULL,
+                    ""EndpointUrl"" TEXT NOT NULL,
+                    ""ProtectedSecret"" TEXT NOT NULL,
+                    ""CreatedAt"" TEXT NOT NULL,
+                    ""UpdatedAt"" TEXT NOT NULL,
+                    CONSTRAINT ""FK_GeekCaterSubscriptions_Company_CompanyId"" FOREIGN KEY (""CompanyId"") REFERENCES ""Company"" (""Id"") ON DELETE CASCADE
+                );",
+                @"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_GeekCaterSubscriptions_SubscriptionId"" ON ""GeekCaterSubscriptions"" (""SubscriptionId"");",
+                @"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_GeekCaterSubscriptions_Business_Company"" ON ""GeekCaterSubscriptions"" (""ClientId"", ""BusinessId"", ""CompanyId"");",
+                @"CREATE INDEX IF NOT EXISTS ""IX_GeekCaterSubscriptions_CompanyId"" ON ""GeekCaterSubscriptions"" (""CompanyId"");",
+                @"CREATE TABLE IF NOT EXISTS ""GeekCaterDeliveries"" (
+                    ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_GeekCaterDeliveries"" PRIMARY KEY AUTOINCREMENT,
+                    ""SubscriptionId"" INTEGER NOT NULL,
+                    ""CompanyId"" INTEGER NOT NULL,
+                    ""EventId"" TEXT NOT NULL,
+                    ""Sequence"" INTEGER NOT NULL,
+                    ""EventType"" TEXT NOT NULL,
+                    ""Payload"" TEXT NOT NULL,
+                    ""Status"" TEXT NOT NULL,
+                    ""Attempts"" INTEGER NOT NULL,
+                    ""NextAttemptAt"" TEXT NOT NULL,
+                    ""LeaseUntil"" TEXT NULL,
+                    ""LastError"" TEXT NULL,
+                    ""CreatedAt"" TEXT NOT NULL,
+                    ""DeliveredAt"" TEXT NULL,
+                    CONSTRAINT ""FK_GeekCaterDeliveries_GeekCaterSubscriptions_SubscriptionId"" FOREIGN KEY (""SubscriptionId"") REFERENCES ""GeekCaterSubscriptions"" (""Id"") ON DELETE CASCADE
+                );",
+                @"CREATE INDEX IF NOT EXISTS ""IX_GeekCaterDeliveries_Subscription_Status_Sequence"" ON ""GeekCaterDeliveries"" (""SubscriptionId"", ""Status"", ""Sequence"");",
+                @"CREATE TABLE IF NOT EXISTS ""WorkspaceEventSequences"" (
+                    ""CompanyId"" INTEGER NOT NULL CONSTRAINT ""PK_WorkspaceEventSequences"" PRIMARY KEY,
+                    ""LastSequence"" INTEGER NOT NULL,
+                    CONSTRAINT ""FK_WorkspaceEventSequences_Company_CompanyId"" FOREIGN KEY (""CompanyId"") REFERENCES ""Company"" (""Id"") ON DELETE CASCADE
+                );",
+            };
+            foreach (var sql in statements)
+            {
+                using var command = connection.CreateCommand();
+                command.CommandText = sql;
+                command.ExecuteNonQuery();
+            }
         }
 
         private static void EnsureAssistantPseudonymsSchema(DbConnection connection)

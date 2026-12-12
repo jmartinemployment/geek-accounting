@@ -166,7 +166,7 @@ namespace Api.Data
             EnforceYearEndEvidenceImmutability();
             AdvanceAccountingRevision();
             EnsurePublicIdsAssigned();
-            return base.SaveChanges(acceptAllChangesOnSuccess);
+            return SaveChangesWithGeekCaterEvents(acceptAllChangesOnSuccess);
         }
 
         public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
@@ -183,7 +183,7 @@ namespace Api.Data
             EnforceYearEndEvidenceImmutability();
             AdvanceAccountingRevision();
             EnsurePublicIdsAssigned();
-            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            return await SaveChangesWithGeekCaterEventsAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
 
         private void CleanupDeletedPersonalBooks()
@@ -465,6 +465,8 @@ namespace Api.Data
 
             ConfigureDocumentCaptureModel(builder);
             ConfigureAssistantPseudonymModel(builder);
+            ConfigureGeekCaterModel(builder);
+            ConfigureGeekCaterEventsModel(builder);
 
             builder.Entity<RecordChange>(entity =>
             {

@@ -22,13 +22,17 @@ const TERMS_OF_USE_URL = 'https://www.accountgo.dev/legal/terms-of-use/';
 function geekErrorMessage(code: string): string {
   switch (code) {
     case 'account_not_found':
-      return 'No Geek Accounting account uses your Geek @ Your Spot email.';
+      return 'No Geek-Accounting account uses your Geek @ Your Spot email.';
     case 'account_unavailable':
       return "This account can't sign in. Contact support.";
     case 'second_step_required':
       return 'This account needs its second sign-in step. Sign in with your email code.';
     case 'no_email':
       return 'Your Geek @ Your Spot sign-in carries no email address.';
+    case 'geek_identity_in_use':
+      return 'That Geek @ Your Spot account is already linked to another Geek-Accounting account.';
+    case 'geek_identity_mismatch':
+      return 'This account is linked to a different Geek @ Your Spot account. Sign in with that one.';
     case 'expired':
     case 'nonce_mismatch':
     case 'code_refused':
@@ -120,6 +124,12 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
       .catch(() => { if (!cancelled) setGeekEnabled(false); });
     return () => { cancelled = true; };
   }, []);
+  // Coming back to where the person was headed (for example a connection approval) after GeekOAuth.
+  const geekStartHref = (() => {
+    const from = (location.state as any)?.from;
+    const returnTo = safeReturnPath(from?.pathname, from?.search || '');
+    return returnTo ? `/api/auth/geek/start?returnTo=${encodeURIComponent(returnTo)}` : '/api/auth/geek/start';
+  })();
   useEffect(() => {
     const code = new URLSearchParams(location.search).get('geek_error');
     if (code) setErrorMessage(geekErrorMessage(code));
@@ -130,7 +140,7 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
     switch (code) {
       case 'account_not_found': {
         const resolvedEmail = errEmail || email;
-        setErrorMessage(`No Geek Accounting account uses ${resolvedEmail || 'this email'}.`);
+        setErrorMessage(`No Geek-Accounting account uses ${resolvedEmail || 'this email'}.`);
         setErrorAction(
           <button
             type="button"
@@ -604,7 +614,7 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
 
             {mode === 'signin' && geekEnabled && (
               <div className="ag-auth-geek">
-                <a href="/api/auth/geek/start" className="ag-auth-geek-button">Sign in with Geek @ Your Spot</a>
+                <a href={geekStartHref} className="ag-auth-geek-button">Sign in with Geek @ Your Spot</a>
               </div>
             )}
 

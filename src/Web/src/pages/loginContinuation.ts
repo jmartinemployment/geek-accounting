@@ -89,8 +89,9 @@ export const resolvePostAuthDestination = async (
 ): Promise<PostAuthDestination> => {
   const { targetSlugOverride, targetOrgSlug, persistedSlug, fromPath, organizations } = inputs;
 
-  // CLI consent must win over workspace-setup continuation — do not divert an in-flight OAuth approve.
-  if (fromPath && fromPath.startsWith('/cli/authorize')) {
+  // CLI consent and Geek-Cater connection approval must win over workspace-setup continuation — do not divert an
+  // in-flight approval.
+  if (fromPath && (fromPath.startsWith('/cli/authorize') || fromPath.startsWith('/integrations/geek-cater/connect'))) {
     return { kind: 'path', path: fromPath };
   }
 

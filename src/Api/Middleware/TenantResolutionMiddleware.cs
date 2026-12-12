@@ -40,6 +40,20 @@ namespace Api.Middleware
             ITenantContext tenantContext,
             ApiDbContext db)
         {
+            // A Geek-Cater token works in a workspace only through a live grant for its business, never as a member.
+            if (Api.Service.GeekCater.GeekCaterPrincipal.Is(context.User))
+            {
+                if (!context.Request.Headers.TryGetValue(HeaderName, out var caterSlug) ||
+                    string.IsNullOrWhiteSpace(caterSlug.FirstOrDefault()))
+                {
+                    await _next(context);
+                    return;
+                }
+
+                await ResolveFromGeekCaterGrantAsync(context, tenantContext, db, caterSlug.First()!.Trim());
+                return;
+            }
+
             // On /mcp, allow the configured Anter MCP gate credential to authenticate the
             // transport connection (needed for MCP initialize/tools/list catalog discovery
             // and as the primary auth alongside per-run X-Mcp-Caller-Assertion).
@@ -192,6 +206,78 @@ namespace Api.Middleware
             }
 
             await _next(context);
+        }
+
+        private async Task ResolveFromGeekCaterGrantAsync(
+            HttpContext context,
+            ITenantContext tenantContext,
+            ApiDbContext db,
+            string slug)
+        {
+            var clientId = Api.Service.GeekCater.GeekCaterPrincipal.ClientId(context.User);
+            var businessHeader = context.Request.Headers[Api.Service.GeekCater.GeekCaterOptions.BusinessHeader].FirstOrDefault();
+            if (string.IsNullOrEmpty(clientId) || !Guid.TryParse(businessHeader?.Trim(), out var businessId))
+            {
+                await WriteGrantRefusedAsync(context);
+                return;
+            }
+
+            var resolved = await LoadCompanyAndSettingsAsync(db, slug, null);
+            if (resolved == null)
+            {
+                await WriteGrantRefusedAsync(context);
+                return;
+            }
+
+            var company = resolved.Company;
+            var granted = await db.GeekCaterGrants.AsNoTracking().AnyAsync(g =>
+                g.ClientId == clientId &&
+                g.CateringBusinessId == businessId &&
+                g.CompanyId == company.Id &&
+                g.RevokedAt == null,
+                context.RequestAborted);
+            if (!granted)
+            {
+                await WriteGrantRefusedAsync(context);
+                return;
+            }
+
+            if (resolved.Settings != null && resolved.Settings.PolicySchemaVersion > WorkspaceOperatingPolicySchema.CurrentVersion)
+            {
+                await WriteIncompatibleSchemaAsync(context, WorkspaceOperatingPolicySchema.CurrentVersion, resolved.Settings.PolicySchemaVersion);
+                return;
+            }
+
+            var actorId = Api.Service.GeekCater.GeekCaterOptions.ActorId(businessId);
+            if (tenantContext is TenantContext tenant)
+            {
+                tenant.SetTenant(company.Id, company.Slug ?? slug, CompanyMemberRole.Member,
+                    Api.Service.GeekCater.GeekCaterOptions.Permissions, actorId, null,
+                    Core.Authorization.ActorTrustDomain.ScopedService);
+            }
+
+            // Whatever records who did something records the business, not a person.
+            var claims = context.User.Claims
+                .Where(c => c.Type != ClaimTypes.Name && c.Type != ClaimTypes.NameIdentifier)
+                .Append(new Claim(ClaimTypes.Name, actorId))
+                .Append(new Claim(ClaimTypes.NameIdentifier, actorId));
+            context.User = new ClaimsPrincipal(new ClaimsIdentity(
+                claims, Api.Service.GeekCater.GeekCaterOptions.Scheme, ClaimTypes.Name, ClaimTypes.Role));
+
+            await _next(context);
+        }
+
+        private static async Task WriteGrantRefusedAsync(HttpContext context)
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "application/problem+json";
+            await context.Response.WriteAsJsonAsync(new ProblemDetails
+            {
+                Title = "Forbidden",
+                Status = StatusCodes.Status403Forbidden,
+                Detail = "This business was not granted that workspace.",
+                Extensions = { ["code"] = "GEEK_CATER_NOT_GRANTED" }
+            });
         }
 
         private sealed record CompanyWithSettings(Company Company, WorkspaceOperatingSettings? Settings);
