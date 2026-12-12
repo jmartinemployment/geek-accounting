@@ -1422,6 +1422,8 @@ WHERE ""DisabledModulesJson"" IS NULL
             AddColumnIfMissing(connection, "GeneralLedgerSetting", "ReceivableLossAllowanceAccountId", "INTEGER NULL");
             AddColumnIfMissing(connection, "GeneralLedgerSetting", "ImpairmentExpenseAccountId", "INTEGER NULL");
             AddColumnIfMissing(connection, "GeneralLedgerSetting", "BadDebtRecoveryAccountId", "INTEGER NULL");
+            // Geek-Cater gratuity lines post to this liability (P2.5).
+            AddColumnIfMissing(connection, "GeneralLedgerSetting", "GratuityPayableAccountId", "INTEGER NULL");
 
             AddColumnIfMissing(connection, "SalesInvoiceHeader", "ReceivableAccountId", "INTEGER NULL");
             AddColumnIfMissing(connection, "SalesInvoiceHeader", "CreditedAmount", "TEXT NOT NULL DEFAULT '0'");

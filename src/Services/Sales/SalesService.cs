@@ -404,9 +404,12 @@ namespace Services.Sales
                 {
                     line.Item = _itemRepo.GetById(line.ItemId);
                     line.Measurement = _measurementRepo.GetById(line.MeasurementId);
-                    if (line.SalesAccountId.HasValue)
+                    // Only when the caller may see it: setting the navigation to null would clear the line's account on save
+                    // (GetAccounts is empty for a caller without accounts-view, such as a Geek-Cater business).
+                    if (line.SalesAccountId.HasValue
+                        && _financialService.GetAccounts().FirstOrDefault(a => a.Id == line.SalesAccountId.Value) is { } lineAccount)
                     {
-                        line.SalesAccount = _financialService.GetAccounts().FirstOrDefault(a => a.Id == line.SalesAccountId.Value);
+                        line.SalesAccount = lineAccount;
                     }
                 }
             }
@@ -656,8 +659,9 @@ namespace Services.Sales
             {
                 line.Item = items.TryGetValue(line.ItemId, out var item) ? item : null!;
                 line.Measurement = measurements.TryGetValue(line.MeasurementId, out var measurement) ? measurement : null!;
-                if (line.SalesAccountId.HasValue)
-                    line.SalesAccount = accounts != null && accounts.TryGetValue(line.SalesAccountId.Value, out var account) ? account : null;
+                // Never null: that would clear the line's account on save for a caller who cannot see accounts.
+                if (line.SalesAccountId.HasValue && accounts != null && accounts.TryGetValue(line.SalesAccountId.Value, out var account))
+                    line.SalesAccount = account;
             }
             foreach (var invoice in invoices)
                 if (loaded.TryGetValue(invoice.Id, out var full))

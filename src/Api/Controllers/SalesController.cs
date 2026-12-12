@@ -1861,6 +1861,35 @@ namespace Api.Controllers
         public IActionResult SalesAccounts() =>
             Ok(Api.Service.CatalogDefaults.GetPostableSalesAccounts(_financialService, _db));
 
+        /// <summary>
+        /// A gratuity line (P2.5) is a free-text line on the workspace's Gratuities Payable account, with no discount, so it posts to that
+        /// liability and never to revenue. It carries tax only when the line names one. Null when every gratuity line is ready.
+        /// </summary>
+        private IActionResult? PrepareGratuityLines(Dto.Sales.SalesInvoice invoice)
+        {
+            var gratuities = invoice.SalesInvoiceLines?.Where(l => l.IsGratuity).ToList() ?? new List<Dto.Sales.SalesInvoiceLine>();
+            if (gratuities.Count == 0)
+                return null;
+            var companyId = _tenantContext.RequireCompanyId();
+            var accountId = _db.GeneralLedgerSettings.Where(g => g.CompanyId == companyId).Select(g => g.GratuityPayableAccountId).FirstOrDefault();
+            var account = accountId is int id
+                ? _db.Accounts.AsNoTracking().FirstOrDefault(a => a.Id == id && a.ArchivedAt == null && a.AccountClassId == (int)Core.Domain.AccountClasses.Liabilities)
+                : null;
+            if (account is null)
+                return BadRequest(new { message = "Choose the Gratuities Payable account under Sales › Credits & settlements › Control-account mapping before invoicing a gratuity." });
+            // The general free-text item, never a catalog item that happens to be called "Gratuity": only a free-text line keeps its account.
+            var generalItemId = ResolveFreeTextItem(_inventoryService.GetAllItems().ToList(), null).Id;
+            foreach (var line in gratuities)
+            {
+                line.ItemId = generalItemId;
+                line.MeasurementId = null;
+                line.SalesAccountId = account.Id;
+                line.Discount = 0;
+                line.ItemDescription = string.IsNullOrWhiteSpace(line.ItemDescription) ? "Gratuity" : line.ItemDescription.Trim();
+            }
+            return null;
+        }
+
         [HttpPost]
         [Route("SaveSalesInvoice")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesInvoicesCreate)]
@@ -1894,6 +1923,9 @@ namespace Api.Controllers
                     return new BadRequestObjectResult(errors);
                 }
 
+                if (PrepareGratuityLines(salesInvoiceDto) is { } gratuityRefused)
+                    return gratuityRefused;
+
                 bool isNew = salesInvoiceDto.Id == 0;
                 // Saving as anything but a draft issues the invoice, which takes the same permission as issuing it.
                 bool issuing = isNew ? salesInvoiceDto.Status != "Draft" : !string.IsNullOrWhiteSpace(salesInvoiceDto.Status) && salesInvoiceDto.Status != "Draft";
@@ -1918,7 +1950,8 @@ namespace Api.Controllers
                     if (line.SalesAccountId.HasValue && line.SalesAccountId.Value > 0)
                     {
                         _tenantGuard.EnsureOwned<Core.Domain.Financials.Account>(line.SalesAccountId.Value, nameof(line.SalesAccountId));
-                        if (!Api.Service.CatalogDefaults.IsPostableRevenueAccount(_db, line.SalesAccountId.Value))
+                        // A gratuity line's liability was checked in PrepareGratuityLines; every other line posts to revenue.
+                        if (!line.IsGratuity && !Api.Service.CatalogDefaults.IsPostableRevenueAccount(_db, line.SalesAccountId.Value))
                             return BadRequest(new { message = "The selected sales account must be a postable revenue/income account." });
                     }
                 }

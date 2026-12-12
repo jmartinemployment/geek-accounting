@@ -37,7 +37,10 @@ namespace Core.Domain.Financials
         public int? ReceivableLossAllowanceAccountId { get; set; }
         public int? ImpairmentExpenseAccountId { get; set; }
         public int? BadDebtRecoveryAccountId { get; set; }
+        /// <summary>The liability a gratuity line posts to (money owed to staff), never revenue. Chosen by the business.</summary>
+        public int? GratuityPayableAccountId { get; set; }
 
+        public virtual Account? GratuityPayableAccount { get; set; }
         public virtual Account? PayableAccount { get; set; }
         public virtual Account? PurchaseDiscountAccount { get; set; }
         public virtual Account? GoodsReceiptNoteClearingAccount { get; set; }

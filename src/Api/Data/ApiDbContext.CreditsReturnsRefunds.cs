@@ -30,6 +30,7 @@ namespace Api.Data
                 entity.HasOne(e => e.ReceivableLossAllowanceAccount).WithMany().HasForeignKey(e => e.ReceivableLossAllowanceAccountId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(e => e.ImpairmentExpenseAccount).WithMany().HasForeignKey(e => e.ImpairmentExpenseAccountId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(e => e.BadDebtRecoveryAccount).WithMany().HasForeignKey(e => e.BadDebtRecoveryAccountId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.GratuityPayableAccount).WithMany().HasForeignKey(e => e.GratuityPayableAccountId).OnDelete(DeleteBehavior.Restrict);
             });
 
             builder.Entity<SalesInvoiceHeader>(entity =>

@@ -100,16 +100,18 @@ function newIdempotencyKey() {
   return `ui-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+// Keyed by the roleKey the preview answers (snake_case), so Save sends every role's choice and clears none by mistake.
 const ROLE_KEY_TO_REQUEST_FIELD: Record<string, string> = {
-  CustomerCreditLiability: 'customerCreditLiabilityAccountId',
-  SalesReturnsAllowances: 'salesReturnsAllowancesAccountId',
-  SupplierCreditAsset: 'supplierCreditAssetAccountId',
-  SupplierAdvance: 'supplierAdvanceAccountId',
-  SupplierReturnClearing: 'supplierReturnClearingAccountId',
-  ReturnValuationDifference: 'returnValuationDifferenceAccountId',
-  ReceivableLossAllowance: 'receivableLossAllowanceAccountId',
-  ImpairmentExpense: 'impairmentExpenseAccountId',
-  BadDebtRecovery: 'badDebtRecoveryAccountId',
+  customer_credit_liability: 'customerCreditLiabilityAccountId',
+  sales_returns_allowances: 'salesReturnsAllowancesAccountId',
+  supplier_credit_asset: 'supplierCreditAssetAccountId',
+  supplier_advance: 'supplierAdvanceAccountId',
+  supplier_return_clearing: 'supplierReturnClearingAccountId',
+  return_valuation_difference: 'returnValuationDifferenceAccountId',
+  receivable_loss_allowance: 'receivableLossAllowanceAccountId',
+  impairment_expense: 'impairmentExpenseAccountId',
+  bad_debt_recovery: 'badDebtRecoveryAccountId',
+  gratuity_payable: 'gratuityPayableAccountId',
 };
 
 export const CreditsAndSettlements: React.FC<{ side: 'sales' | 'purchasing' }> = ({ side }) => {

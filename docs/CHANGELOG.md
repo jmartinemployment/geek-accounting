@@ -31,6 +31,8 @@ Changes collect under `[Unreleased]` as they ship to production and get a versio
 
 - A connected Geek-Cater business can record a client's deposit as a customer advance, and apply it to the invoice once the invoice is issued.
 
+- A gratuity line on an invoice posts to a Gratuities Payable liability that the workspace chooses under Credits & settlements, never to revenue, and is untaxed unless the line has a tax.
+
 - Self-hosted installations can opt in to reading uploaded documents locally and review the extracted details before saving.
 
 - Workspace owners can opt in to AI-assisted reading of scanned documents from Settings, where their host offers it, and turn it off again at any time.
@@ -51,6 +53,9 @@ Changes collect under `[Unreleased]` as they ship to production and get a versio
 - The dashboard's access setup prompt for new workspace owners can be dismissed and offers a way into access setup.
 
 ### Fixed
+
+- Saving control-account mappings on Credits & settlements no longer clears every mapping.
+- An invoice line's own account no longer disappears when the invoice is paid or posted by someone who cannot view the chart of accounts.
 
 - Search engines can read the app homepage's existing instruction to keep it out of search results.
 

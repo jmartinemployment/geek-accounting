@@ -32,7 +32,8 @@ namespace Api.Service
         bool ReadyForAdvances,
         bool ReadyForWriteOffs,
         bool ReadyForReturns,
-        IReadOnlyList<SettlementAccountRolePreviewDto> Roles);
+        IReadOnlyList<SettlementAccountRolePreviewDto> Roles,
+        bool ReadyForGratuities = false);
 
     public sealed record UpdateSettlementAccountMappingsRequest(
         [property: PublicId("acct")] int? CustomerCreditLiabilityAccountId,
@@ -43,7 +44,8 @@ namespace Api.Service
         [property: PublicId("acct")] int? ReturnValuationDifferenceAccountId,
         [property: PublicId("acct")] int? ReceivableLossAllowanceAccountId,
         [property: PublicId("acct")] int? ImpairmentExpenseAccountId,
-        [property: PublicId("acct")] int? BadDebtRecoveryAccountId);
+        [property: PublicId("acct")] int? BadDebtRecoveryAccountId,
+        [property: PublicId("acct")] int? GratuityPayableAccountId = null);
 
     public sealed class SettlementAccountMappingService
     {
@@ -85,7 +87,10 @@ namespace Api.Service
                 BuildRole("impairment_expense", "Impairment / Bad-Debt Expense", gl?.ImpairmentExpenseAccountId, byId,
                     accounts, (int)AccountClasses.Expense, "bad debt", "impairment", "credit loss"),
                 BuildRole("bad_debt_recovery", "Recovery of Written-Off Debts", gl?.BadDebtRecoveryAccountId, byId,
-                    accounts, (int)AccountClasses.Revenue, "recovery", "bad debt", "other income")
+                    accounts, (int)AccountClasses.Revenue, "recovery", "bad debt", "other income"),
+                // A gratuity on an invoice is owed to staff: a liability, never revenue.
+                BuildRole("gratuity_payable", "Gratuities Payable", gl?.GratuityPayableAccountId, byId,
+                    accounts, (int)AccountClasses.Liabilities, "gratuit", "tips", "wages payable")
             };
 
             bool Ready(params string[] keys) => keys.All(k =>
@@ -100,7 +105,8 @@ namespace Api.Service
                 ReadyForAdvances: Ready("supplier_advance"),
                 ReadyForWriteOffs: Ready("receivable_loss_allowance", "impairment_expense", "bad_debt_recovery"),
                 ReadyForReturns: Ready("supplier_return_clearing", "return_valuation_difference"),
-                Roles: roles);
+                Roles: roles,
+                ReadyForGratuities: Ready("gratuity_payable"));
         }
 
         public SettlementAccountMappingPreviewDto UpdateMappings(UpdateSettlementAccountMappingsRequest request)
@@ -122,6 +128,11 @@ namespace Api.Service
             gl.ReceivableLossAllowanceAccountId = ValidateActiveAccount(companyId, request.ReceivableLossAllowanceAccountId, "Allowance for Receivable Losses");
             gl.ImpairmentExpenseAccountId = ValidateActiveAccount(companyId, request.ImpairmentExpenseAccountId, "Impairment / Bad-Debt Expense");
             gl.BadDebtRecoveryAccountId = ValidateActiveAccount(companyId, request.BadDebtRecoveryAccountId, "Recovery of Written-Off Debts");
+            gl.GratuityPayableAccountId = ValidateActiveAccount(companyId, request.GratuityPayableAccountId, "Gratuities Payable");
+            if (gl.GratuityPayableAccountId is int gratuityId
+                && _db.Accounts.AsNoTracking().Any(a => a.Id == gratuityId && a.AccountClassId != (int)AccountClasses.Liabilities))
+                throw new SettlementCommandException(SettlementErrorCodes.MissingMapping,
+                    "Gratuities Payable must be a liability account: a gratuity is owed to staff, never revenue.", 422);
 
             _db.SaveChanges();
             return GetPreview();

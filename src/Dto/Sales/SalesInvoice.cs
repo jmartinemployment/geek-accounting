@@ -132,6 +132,11 @@ namespace Dto.Sales
         /// <summary>Optional revenue account override for free-text lines; ignored for catalog-linked items.</summary>
         [PublicId("acct")]
         public int? SalesAccountId { get; set; }
+        /// <summary>
+        /// A gratuity paid to staff: posts to the workspace's Gratuities Payable liability, never revenue, and is untaxed unless the
+        /// line carries a tax. Saving refuses it until that account is chosen.
+        /// </summary>
+        public bool IsGratuity { get; set; }
         public string? SalesAccountCode { get; set; }
         public string? SalesAccountName { get; set; }
     }

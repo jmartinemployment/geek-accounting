@@ -2783,6 +2783,9 @@ namespace Api.Data.Migrations.Postgres.ApiDb
                     b.Property<int?>("GoodsReceiptNoteClearingAccountId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("GratuityPayableAccountId")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("ImpairmentExpenseAccountId")
                         .HasColumnType("integer");
 
@@ -2831,6 +2834,8 @@ namespace Api.Data.Migrations.Postgres.ApiDb
                     b.HasIndex("CustomerCreditLiabilityAccountId");
 
                     b.HasIndex("GoodsReceiptNoteClearingAccountId");
+
+                    b.HasIndex("GratuityPayableAccountId");
 
                     b.HasIndex("ImpairmentExpenseAccountId");
 
@@ -8562,6 +8567,11 @@ namespace Api.Data.Migrations.Postgres.ApiDb
                         .WithMany()
                         .HasForeignKey("GoodsReceiptNoteClearingAccountId");
 
+                    b.HasOne("Core.Domain.Financials.Account", "GratuityPayableAccount")
+                        .WithMany()
+                        .HasForeignKey("GratuityPayableAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Domain.Financials.Account", "ImpairmentExpenseAccount")
                         .WithMany()
                         .HasForeignKey("ImpairmentExpenseAccountId")
@@ -8628,6 +8638,8 @@ namespace Api.Data.Migrations.Postgres.ApiDb
                     b.Navigation("CustomerCreditLiabilityAccount");
 
                     b.Navigation("GoodsReceiptNoteClearingAccount");
+
+                    b.Navigation("GratuityPayableAccount");
 
                     b.Navigation("ImpairmentExpenseAccount");
 
