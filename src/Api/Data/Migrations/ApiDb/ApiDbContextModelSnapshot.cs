@@ -257,6 +257,107 @@ namespace Api.Data.Migrations.ApiDb
                     b.ToTable("GeekCaterSubscriptions", (string)null);
                 });
 
+            modelBuilder.Entity("Api.Data.PaymentSettlement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Allocated")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<int>("BankId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Fee")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<int?>("FeeBankTransactionId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Gross")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("ProviderPaymentId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal>("Refunded")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<int>("SalesReceiptHeaderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId", "Provider", "ProviderPaymentId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_PaymentSettlements_ProviderPayment");
+
+                    b.ToTable("PaymentSettlements", (string)null);
+                });
+
+            modelBuilder.Entity("Api.Data.PaymentSettlementRefund", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<int>("BankTransactionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PaymentSettlementId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProviderRefundId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentSettlementId", "ProviderRefundId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_PaymentSettlementRefunds_ProviderRefund");
+
+                    b.ToTable("PaymentSettlementRefunds", (string)null);
+                });
+
             modelBuilder.Entity("Api.Data.WorkspaceEventSequence", b =>
                 {
                     b.Property<int>("CompanyId")

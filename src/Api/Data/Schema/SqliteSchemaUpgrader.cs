@@ -885,6 +885,35 @@ WHERE ""DisabledModulesJson"" IS NULL
                 );",
                 @"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_GeekCaterGrants_Live"" ON ""GeekCaterGrants"" (""ClientId"", ""CateringBusinessId"") WHERE ""RevokedAt"" IS NULL;",
                 @"CREATE INDEX IF NOT EXISTS ""IX_GeekCaterGrants_CompanyId"" ON ""GeekCaterGrants"" (""CompanyId"");",
+                // Payment settlements from Geek-POS: one per provider payment, and its refunds.
+                @"CREATE TABLE IF NOT EXISTS ""PaymentSettlements"" (
+                    ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_PaymentSettlements"" PRIMARY KEY AUTOINCREMENT,
+                    ""CompanyId"" INTEGER NOT NULL,
+                    ""Provider"" TEXT NOT NULL,
+                    ""ProviderPaymentId"" TEXT NOT NULL,
+                    ""BankId"" INTEGER NOT NULL,
+                    ""SalesReceiptHeaderId"" INTEGER NOT NULL,
+                    ""FeeBankTransactionId"" INTEGER NULL,
+                    ""Gross"" TEXT NOT NULL,
+                    ""Fee"" TEXT NOT NULL,
+                    ""Allocated"" TEXT NOT NULL,
+                    ""Refunded"" TEXT NOT NULL,
+                    ""Reference"" TEXT NULL,
+                    ""Date"" TEXT NOT NULL,
+                    ""CreatedAt"" TEXT NOT NULL
+                );",
+                @"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_PaymentSettlements_ProviderPayment"" ON ""PaymentSettlements"" (""CompanyId"", ""Provider"", ""ProviderPaymentId"");",
+                @"CREATE TABLE IF NOT EXISTS ""PaymentSettlementRefunds"" (
+                    ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_PaymentSettlementRefunds"" PRIMARY KEY AUTOINCREMENT,
+                    ""CompanyId"" INTEGER NOT NULL,
+                    ""PaymentSettlementId"" INTEGER NOT NULL,
+                    ""ProviderRefundId"" TEXT NOT NULL,
+                    ""BankTransactionId"" INTEGER NOT NULL,
+                    ""Amount"" TEXT NOT NULL,
+                    ""Date"" TEXT NOT NULL,
+                    ""CreatedAt"" TEXT NOT NULL
+                );",
+                @"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_PaymentSettlementRefunds_ProviderRefund"" ON ""PaymentSettlementRefunds"" (""PaymentSettlementId"", ""ProviderRefundId"");",
                 @"CREATE TABLE IF NOT EXISTS ""GeekCaterSubscriptions"" (
                     ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_GeekCaterSubscriptions"" PRIMARY KEY AUTOINCREMENT,
                     ""SubscriptionId"" TEXT NOT NULL,

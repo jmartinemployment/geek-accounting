@@ -253,7 +253,7 @@ namespace Api.Middleware
             if (tenantContext is TenantContext tenant)
             {
                 tenant.SetTenant(company.Id, company.Slug ?? slug, CompanyMemberRole.Member,
-                    Api.Service.GeekCater.GeekCaterOptions.PermissionsFor(consentVersion), actorId, null,
+                    context.RequestServices.GetRequiredService<Api.Service.GeekCater.GeekCaterOptions>().PermissionsFor(clientId, consentVersion), actorId, null,
                     Core.Authorization.ActorTrustDomain.ScopedService);
             }
 

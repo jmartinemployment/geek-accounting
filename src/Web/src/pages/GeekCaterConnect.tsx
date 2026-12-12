@@ -12,6 +12,9 @@ interface ReviewWorkspace {
 }
 
 interface ConnectReview {
+  /** The app asking: Geek-Cater (a catering business) or Geek-POS (a merchant in the payments service). */
+  appName?: string;
+  app?: 'geek-cater' | 'geek-pos';
   businessName: string;
   expiresAt: string;
   status: 'pending' | 'approved' | 'denied' | 'expired';
@@ -127,7 +130,7 @@ export const GeekCaterConnect: React.FC = () => {
           </div>
           <div>
             <h1 className="text-lg font-semibold">
-              {review ? `Connect ${review.businessName} (Geek-Cater) to a Geek-Accounting workspace` : 'Connect Geek-Cater'}
+              {review ? `Connect ${review.businessName} (${review.appName ?? 'Geek-Cater'}) to a Geek-Accounting workspace` : 'Connect an app'}
             </h1>
             <p className="text-sm text-[var(--text-muted)]">Signed in as {user?.email}</p>
           </div>
@@ -150,11 +153,19 @@ export const GeekCaterConnect: React.FC = () => {
 
         {review && !closed && (
           <>
-            <p className="mb-4 text-sm text-[var(--text-muted)]">
-              Geek-Cater will be able to see and change this workspace&apos;s clients and their contacts, draft, read, issue and
-              void sales invoices for its bookings, create and post credit notes for them, and record payments. It cannot reach
-              anything else. A business that connected before can approve again here to allow this.
-            </p>
+            {review.app === 'geek-pos' ? (
+              <p className="mb-4 text-sm text-[var(--text-muted)]">
+                Geek-POS will be able to read this workspace&apos;s clients, invoices and chart of accounts, make a clearing bank account
+                for its payment provider, and post the payments it takes there: each payment as a receipt (applied to its invoice when
+                there is one), the provider&apos;s fee, and refunds. It cannot change clients, invoices or anything else.
+              </p>
+            ) : (
+              <p className="mb-4 text-sm text-[var(--text-muted)]">
+                Geek-Cater will be able to see and change this workspace&apos;s clients and their contacts, draft, read, issue and
+                void sales invoices for its bookings, create and post credit notes for them, and record payments. It cannot reach
+                anything else. A business that connected before can approve again here to allow this.
+              </p>
+            )}
 
             {!review.subMatches && (
               <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm">

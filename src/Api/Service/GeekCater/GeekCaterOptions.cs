@@ -23,6 +23,8 @@ public sealed class GeekCaterOptions
     public const string Audience = "geek-accounting";
     public const string RequiredScope = "accounting.integration";
     public const string DefaultClientId = "geek-cater";
+    /// <summary>Geek-POS, the payments service, is the second app that connects to a workspace: it posts payments, fees and refunds.</summary>
+    public const string DefaultPosClientId = "geek-pos";
     public const string BusinessHeader = "X-Geek-Cater-Business";
     /// <summary>The ASP.NET Identity login provider that records a person's GeekOAuth subject.</summary>
     public const string LoginProvider = GeekOAuth.GeekOAuthLogins.Provider;
@@ -58,6 +60,41 @@ public sealed class GeekCaterOptions
     public static IReadOnlyList<string> PermissionsFor(int consentVersion) =>
         consentVersion >= 2 ? Permissions.Concat(InvoiceLifecyclePermissions).ToArray() : Permissions;
 
+    /// <summary>
+    /// What Geek-POS may do in a workspace it was connected to: read clients and invoices, and post payment settlements (a receipt
+    /// into the provider's clearing account, the provider's fee, refunds). It cannot change clients, invoices or anything else.
+    /// </summary>
+    public static readonly IReadOnlyList<string> PosPermissions = new[]
+    {
+        SystemPermissions.SalesCustomersView,
+        SystemPermissions.SalesInvoicesView,
+        SystemPermissions.SalesReceiptsView,
+        SystemPermissions.SalesReceiptsCreate,
+        SystemPermissions.BankingAccountsView,
+        // The clearing bank account is made the first time; the fee and refunds are bank transactions in it; the fee account is read.
+        SystemPermissions.BankingAccountsManage,
+        SystemPermissions.BankingTransactionsCreate,
+        SystemPermissions.FinancialsAccountsView,
+    };
+
+    /// <summary>What a grant to <paramref name="clientId"/> approved under <paramref name="consentVersion"/> may do.</summary>
+    public IReadOnlyList<string> PermissionsFor(string clientId, int consentVersion) =>
+        string.Equals(clientId, PosClientId, StringComparison.Ordinal) ? PosPermissions : PermissionsFor(consentVersion);
+
+    /// <summary>The apps that may connect to a workspace: Geek-Cater and Geek-POS.</summary>
+    public bool IsKnownClient(string? clientId) =>
+        string.Equals(clientId, ClientId, StringComparison.Ordinal) || string.Equals(clientId, PosClientId, StringComparison.Ordinal);
+
+    public bool IsPos(string? clientId) => string.Equals(clientId, PosClientId, StringComparison.Ordinal);
+
+    /// <summary>The name the connect screen shows for the asking app.</summary>
+    public string AppName(string? clientId) => IsPos(clientId) ? "Geek-POS" : "Geek-Cater";
+
+    /// <summary>The consent a new grant to this app is approved under.</summary>
+    public int ConsentVersionFor(string clientId) => IsPos(clientId) ? 1 : CurrentConsentVersion;
+
+    public string PosClientId { get; init; } = DefaultPosClientId;
+
     public GeekCaterOptions(string? issuer, string clientId, IReadOnlyList<string> redirectOrigins, string publicWebUrl)
     {
         Issuer = issuer;
@@ -83,7 +120,8 @@ public sealed class GeekCaterOptions
 
         var issuer = Read(configuration, "GEEKOAUTH_ISSUER")?.TrimEnd('/');
         var clientId = Read(configuration, "GEEK_CATER_CLIENT_ID") ?? DefaultClientId;
-        var origins = (Read(configuration, "GEEK_CATER_REDIRECT_ORIGINS") ?? string.Empty)
+        // Geek-POS's console origins are listed beside Geek-Cater's (GEEK_POS_REDIRECT_ORIGINS).
+        var origins = ((Read(configuration, "GEEK_CATER_REDIRECT_ORIGINS") ?? string.Empty) + "," + (Read(configuration, "GEEK_POS_REDIRECT_ORIGINS") ?? string.Empty))
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(NormalizeOrigin)
             .Where(o => o is not null)
@@ -93,7 +131,10 @@ public sealed class GeekCaterOptions
         var web = (Read(configuration, "PUBLIC_WEB_URL")
             ?? Read(configuration, "Cors:AllowedOrigins:0")
             ?? "http://localhost:5173").TrimEnd('/');
-        return new GeekCaterOptions(issuer, clientId, origins, web);
+        return new GeekCaterOptions(issuer, clientId, origins, web)
+        {
+            PosClientId = Read(configuration, "GEEK_POS_CLIENT_ID") ?? DefaultPosClientId,
+        };
     }
 
     /// <summary>scheme://host[:port], lower-case, or null when the address is not an absolute http(s) address.</summary>

@@ -327,6 +327,8 @@ public sealed class GeekCaterIntegrationController : ControllerBase
 
         return Ok(new
         {
+            appName = _options.AppName(request.ClientId),
+            app = _options.IsPos(request.ClientId) ? "geek-pos" : "geek-cater",
             businessName = request.BusinessName,
             expiresAt = Utc(request.ExpiresAt),
             status = StatusOf(request, DateTime.UtcNow),
@@ -409,7 +411,7 @@ public sealed class GeekCaterIntegrationController : ControllerBase
                 CompanyId = company.Id,
                 GrantedByUserId = user.Id,
                 GrantedAt = now,
-                ConsentVersion = GeekCaterOptions.CurrentConsentVersion,
+                ConsentVersion = _options.ConsentVersionFor(request.ClientId),
             });
             await _db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);

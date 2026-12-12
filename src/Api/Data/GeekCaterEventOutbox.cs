@@ -213,6 +213,9 @@ internal static class GeekCaterEventOutbox
                 customerId = customerPublicId,
                 amount = receipt.Entity.Amount,
                 date = receipt.Entity.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+                // A payments service (Geek-POS) puts its own payment reference here, so the app that asked for the payment finds the receipt.
+                referenceNo = receipt.Entity.ReferenceNo,
+                paymentMethod = receipt.Entity.PaymentMethod,
             }));
         }
 

@@ -106,7 +106,7 @@ public static class GeekCaterAuthentication
                             context.Fail("Geek-Cater integration is not configured.");
                             return Task.CompletedTask;
                         }
-                        if (!string.Equals(GeekCaterPrincipal.ClientId(principal), cater.ClientId, StringComparison.Ordinal))
+                        if (!cater.IsKnownClient(GeekCaterPrincipal.ClientId(principal)))
                         {
                             context.Fail("This client may not use the Geek-Cater integration.");
                             return Task.CompletedTask;

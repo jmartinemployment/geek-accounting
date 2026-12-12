@@ -467,6 +467,7 @@ namespace Api.Data
             ConfigureAssistantPseudonymModel(builder);
             ConfigureGeekCaterModel(builder);
             ConfigureGeekCaterEventsModel(builder);
+            ConfigurePaymentSettlementsModel(builder);
 
             builder.Entity<RecordChange>(entity =>
             {
