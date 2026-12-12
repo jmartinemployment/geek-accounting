@@ -104,13 +104,18 @@ internal static class GeekCaterEventOutbox
                     pending.ModifiedPartyIds.Add(party.Id);
                     break;
                 case Contact contact when entry.State == EntityState.Deleted:
-                    if (ContactData(db, contact.Id, deleted: true) is { } contactData)
+                    foreach (var contactData in ContactEvents(db, contact.Id, deleted: true))
                         pending.Deleted.Add((contact.CompanyId, "contact.changed", contactData.Subject, contactData.Data));
                     break;
                 case Contact:
                     pending.Contacts.Add(db.Entry((Contact)entry.Entity));
                     break;
-                case CustomerContact link when entry.State != EntityState.Deleted:
+                case CustomerContact link when entry.State == EntityState.Deleted:
+                    // Unlinked from this client: it leaves this client only (one person can belong to several clients).
+                    if (ContactEvent(db, link.ContactId, link.CustomerId, null, deleted: true) is { } unlinked)
+                        pending.Deleted.Add((link.CompanyId, "contact.changed", unlinked.Subject, unlinked.Data));
+                    break;
+                case CustomerContact link:
                     pending.ContactLinks.Add((link.CompanyId, link.CustomerId, link.ContactId));
                     break;
                 case SalesInvoiceHeader:
@@ -163,7 +168,7 @@ internal static class GeekCaterEventOutbox
             if (CustomerData(db, id, null) is { } c)
                 events.Add((c.CompanyId, "customer.changed", c.Subject, c.Data));
         foreach (var id in contactIds.OrderBy(i => i))
-            if (ContactData(db, id, deleted: false) is { } c)
+            foreach (var c in ContactEvents(db, id, deleted: false))
                 events.Add((c.CompanyId, "contact.changed", c.Subject, c.Data));
 
         foreach (var tax in pending.Taxes)
@@ -323,19 +328,37 @@ internal static class GeekCaterEventOutbox
         });
     }
 
-    private static EventData? ContactData(ApiDbContext db, int contactId, bool deleted)
+    /// <summary>
+    /// One event per client the contact belongs to (Sprint 2.2: one person, several clients), each with that client's primary, bill-to
+    /// and role. A contact that belongs to no client sends nothing.
+    /// </summary>
+    private static IReadOnlyList<EventData> ContactEvents(ApiDbContext db, int contactId, bool deleted)
+    {
+        var links = db.Set<CustomerContact>().IgnoreQueryFilters().AsNoTracking()
+            .Where(l => l.ContactId == contactId)
+            .Select(l => new { l.CustomerId, l.Role })
+            .ToList();
+        var customers = db.Customers.IgnoreQueryFilters().AsNoTracking()
+            .Where(c => c.PrimaryContactId == contactId || c.BillToContactId == contactId || links.Select(l => l.CustomerId).Contains(c.Id))
+            .Select(c => c.Id)
+            .ToList();
+        return customers.Distinct().OrderBy(id => id)
+            .Select(customerId => ContactEvent(db, contactId, customerId, links.FirstOrDefault(l => l.CustomerId == customerId)?.Role, deleted))
+            .OfType<EventData>()
+            .ToList();
+    }
+
+    private static EventData? ContactEvent(ApiDbContext db, int contactId, int customerId, string? role, bool deleted)
     {
         var contact = db.Contacts.IgnoreQueryFilters().AsNoTracking()
             .Where(c => c.Id == contactId)
             .Select(c => new { c.CompanyId, c.PublicId, c.FirstName, c.LastName, PartyName = c.Party.Name, c.Party.Email, c.Party.Phone })
             .FirstOrDefault();
-        if (contact is null) return null;
         var customer = db.Customers.IgnoreQueryFilters().AsNoTracking()
-            .Where(c => c.PrimaryContactId == contactId || c.BillToContactId == contactId
-                        || db.Set<CustomerContact>().IgnoreQueryFilters().Any(l => l.CustomerId == c.Id && l.ContactId == contactId))
+            .Where(c => c.Id == customerId)
             .Select(c => new { c.PublicId, c.PrimaryContactId, c.BillToContactId })
             .FirstOrDefault();
-        if (customer is null) return null;
+        if (contact is null || customer is null) return null;
         var name = string.Join(' ', new[] { contact.FirstName, contact.LastName }.Where(p => !string.IsNullOrWhiteSpace(p)));
         return new EventData(contact.CompanyId, contact.PublicId, new
         {
@@ -344,8 +367,9 @@ internal static class GeekCaterEventOutbox
             name = string.IsNullOrWhiteSpace(name) ? contact.PartyName : name,
             email = contact.Email,
             phone = contact.Phone,
-            isPrimary = customer.PrimaryContactId == contactId,
-            isBillTo = customer.BillToContactId == contactId,
+            role,
+            isPrimary = !deleted && customer.PrimaryContactId == contactId,
+            isBillTo = !deleted && customer.BillToContactId == contactId,
             deleted,
         });
     }

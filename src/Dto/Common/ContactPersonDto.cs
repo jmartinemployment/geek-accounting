@@ -19,5 +19,7 @@ namespace Dto.Common
         public string? Country { get; set; }
         public bool IsPrimary { get; set; }
         public bool IsBillTo { get; set; }
+        /// <summary>What the person does for this client. On a save, null keeps the stored role and "" clears it.</summary>
+        public string? Role { get; set; }
     }
 }

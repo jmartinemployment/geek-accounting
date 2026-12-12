@@ -481,8 +481,12 @@ namespace Api.Controllers
                 {
                     CustomerId = clientId,
                     Contact = contact,
+                    Role = Blank(contactDto.Role),
                 });
             }
+            // A role that is not sent keeps the stored one (Geek-Accounting's own dialog has no role); an empty one clears it.
+            if (!isNewContact && contactDto.Role != null)
+                SetContactRole(clientId, contact.Id, contactDto.Role);
 
             contact.FirstName = firstName;
             contact.LastName = lastName;
@@ -502,6 +506,56 @@ namespace Api.Controllers
                 customer.BillToContact = contact;
             else if (customer.BillToContactId == contact.Id)
                 customer.BillToContactId = null;
+            customer.ModifiedBy = GetUserNameFromRequestHeader();
+            _db.SaveChanges();
+
+            var client = ToClient(customer, LoadClientContacts(customer));
+            client.CanDelete = !ClientHasRecords(clientId);
+            AddBalances(new[] { client }, clientId);
+            return Ok(client);
+        }
+
+        /// <summary>The role on the client's link to the contact; a primary contact with no link row gets one.</summary>
+        private void SetContactRole(int clientId, int contactId, string? role)
+        {
+            var link = _db.Set<Core.Domain.CustomerContact>().FirstOrDefault(cc => cc.CustomerId == clientId && cc.ContactId == contactId);
+            if (link == null)
+            {
+                link = new Core.Domain.CustomerContact { CustomerId = clientId, ContactId = contactId };
+                _db.Set<Core.Domain.CustomerContact>().Add(link);
+            }
+            link.Role = Blank(role) is { } text && text.Length > 100 ? text[..100] : Blank(role);
+        }
+
+        public sealed class LinkClientContactDto
+        {
+            [PublicId("cont")]
+            public int ContactId { get; set; }
+            public string? Role { get; set; }
+            public bool IsPrimary { get; set; }
+            public bool IsBillTo { get; set; }
+        }
+
+        /// <summary>
+        /// Links an existing contact to another client (one person, several clients), with a role at this client. Linking again only
+        /// changes the role and flags.
+        /// </summary>
+        [HttpPost]
+        [Route("LinkClientContact")]
+        [RequirePermission(Core.Domain.Security.SystemPermissions.SalesCustomersManage)]
+        [Api.Middleware.GeekCaterAccess]
+        public IActionResult LinkClientContact([Dto.Common.PublicId("cus")] int clientId, [FromBody] LinkClientContactDto linkDto)
+        {
+            _tenantGuard.EnsureOwned<Core.Domain.Sales.Customer>(clientId, nameof(clientId));
+            _tenantGuard.EnsureOwned<Core.Domain.Contact>(linkDto.ContactId, nameof(linkDto.ContactId));
+            var customer = _db.Customers.Include(c => c.Party).Single(c => c.Id == clientId);
+            var contact = _db.Contacts.Single(c => c.Id == linkDto.ContactId);
+            if (linkDto.Role != null || !_db.Set<Core.Domain.CustomerContact>().Any(cc => cc.CustomerId == clientId && cc.ContactId == contact.Id))
+                SetContactRole(clientId, contact.Id, linkDto.Role);
+            if (linkDto.IsPrimary || customer.PrimaryContactId == null)
+                customer.PrimaryContactId = contact.Id;
+            if (linkDto.IsBillTo)
+                customer.BillToContactId = contact.Id;
             customer.ModifiedBy = GetUserNameFromRequestHeader();
             _db.SaveChanges();
 
@@ -567,6 +621,7 @@ namespace Api.Controllers
         [HttpDelete]
         [Route("DeleteClientContact")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesCustomersManage)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult DeleteClientContact([Dto.Common.PublicId("cus")] int clientId, [Dto.Common.PublicId("cont")] int contactId)
         {
             _tenantGuard.EnsureOwned<Core.Domain.Sales.Customer>(clientId, nameof(clientId));
@@ -710,10 +765,12 @@ namespace Api.Controllers
 
         private List<Dto.Common.ContactPersonDto> LoadClientContacts(Core.Domain.Sales.Customer customer)
         {
-            var contactIds = _db.Set<Core.Domain.CustomerContact>()
+            var links = _db.Set<Core.Domain.CustomerContact>()
                 .Where(cc => cc.CustomerId == customer.Id)
-                .Select(cc => cc.ContactId)
+                .Select(cc => new { cc.ContactId, cc.Role })
                 .ToList();
+            var roles = links.GroupBy(l => l.ContactId).ToDictionary(g => g.Key, g => g.Select(l => l.Role).FirstOrDefault(r => r != null));
+            var contactIds = links.Select(l => l.ContactId).Distinct().ToList();
             if (customer.PrimaryContactId is int primaryId && !contactIds.Contains(primaryId))
                 contactIds.Add(primaryId);
             if (customer.BillToContactId is int billToId && !contactIds.Contains(billToId))
@@ -722,7 +779,12 @@ namespace Api.Controllers
             return _db.Contacts.Include(c => c.Party)
                 .Where(c => contactIds.Contains(c.Id))
                 .AsEnumerable()
-                .Select(c => ToContactPerson(c, customer.PrimaryContactId, customer.BillToContactId))
+                .Select(c =>
+                {
+                    var person = ToContactPerson(c, customer.PrimaryContactId, customer.BillToContactId);
+                    person.Role = roles.TryGetValue(c.Id, out var role) ? role : null;
+                    return person;
+                })
                 .OrderByDescending(c => c.IsBillTo)
                 .ThenByDescending(c => c.IsPrimary)
                 .ThenBy(c => c.FullName)

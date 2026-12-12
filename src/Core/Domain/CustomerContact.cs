@@ -14,6 +14,9 @@ namespace Core.Domain
         public int CompanyId { get; set; }
         public int ContactId { get; set; }
         public int CustomerId { get; set; }
+        /// <summary>What the person does for this client ("Office manager"). The same person can hold a different role at another client.</summary>
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string? Role { get; set; }
 
         public virtual Customer Customer { get; set; } = null!;
 

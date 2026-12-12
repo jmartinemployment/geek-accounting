@@ -1428,6 +1428,8 @@ WHERE ""DisabledModulesJson"" IS NULL
             AddColumnIfMissing(connection, "Tax", "EffectiveFrom", "TEXT NULL");
             AddColumnIfMissing(connection, "Tax", "RetiredFrom", "TEXT NULL");
             AddColumnIfMissing(connection, "Tax", "ReplacedByTaxId", "INTEGER NULL");
+            // A contact's role at each client it belongs to (Sprint 2.2).
+            AddColumnIfMissing(connection, "CustomerContact", "Role", "TEXT NULL");
 
             AddColumnIfMissing(connection, "SalesInvoiceHeader", "ReceivableAccountId", "INTEGER NULL");
             AddColumnIfMissing(connection, "SalesInvoiceHeader", "CreditedAmount", "TEXT NOT NULL DEFAULT '0'");

@@ -1068,6 +1068,10 @@ namespace Api.Data.Migrations.Postgres.ApiDb
                     b.Property<int>("CustomerId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Role")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ContactId");

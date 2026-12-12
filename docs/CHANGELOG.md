@@ -13,6 +13,8 @@ Changes collect under `[Unreleased]` as they ship to production and get a versio
 
 ### Added
 
+- One contact can belong to several clients, with a role at each (for example office manager at one client and board member at another). A connected Geek-Cater business can link an existing contact to another client and remove a contact from one client while it stays on the others.
+
 - A Documents page keeps contracts, agreements, receipts and other files (PDF, JPEG or PNG) in one place, with categories, notes, search, archive and a 30-day trash. Scanned bills and invoices appear there too, and files kept as evidence for a posted bill or invoice can't be deleted.
 
 - Attach receipts, purchase orders, contracts and other files to bills, invoices, clients and vendors, by uploading or choosing from Documents. Attachments on a posted or void bill or invoice stay with it as evidence: only someone who can manage Documents (such as an Owner or Admin) or the person who attached a file can remove it, and they still need permission to create bills or invoices.
