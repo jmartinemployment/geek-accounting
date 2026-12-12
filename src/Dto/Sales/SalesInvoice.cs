@@ -15,6 +15,11 @@ namespace Dto.Sales
         [PublicId("cus")]
         public int CustomerId { get; set; }        
         public DateTime InvoiceDate { get; set; }
+        /// <summary>
+        /// The date the tax point falls on, when it is not the invoice date (P2.6): new lines take the tax in force on this date. A caterer
+        /// invoicing in January for a December event sends the event's date, so the lines keep December's tax. Not stored.
+        /// </summary>
+        public DateTime? TaxPointDate { get; set; }
         [PublicId("term")]
         public int? PaymentTermId { get; set; }
         [PublicId("so")]

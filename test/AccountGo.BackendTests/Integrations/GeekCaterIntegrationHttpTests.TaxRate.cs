@@ -27,12 +27,13 @@ public sealed partial class GeekCaterIntegrationHttpTests
     private Task<HttpResponseMessage> OwnerCallAsync(HttpMethod method, string path, object? body = null) =>
         SendAsync(method, path, _ownerToken, body, new Dictionary<string, string> { ["X-AccountGo-Org"] = _slug });
 
-    private async Task<string> TaxedInvoiceAsync(string customerId, string date, string taxId)
+    private async Task<string> TaxedInvoiceAsync(string customerId, string date, string taxId, string? taxPointDate = null)
     {
         using var saved = await CaterCallAsync(HttpMethod.Post, "/api/Sales/SaveSalesInvoice", _slug, _businessId, new
         {
             customerId,
             invoiceDate = date,
+            taxPointDate,
             status = "Draft",
             salesInvoiceLines = new[] { new { itemDescription = "Box lunch", quantity = 1, amount = 100m, discount = 0m, taxId } },
         });
@@ -92,6 +93,8 @@ public sealed partial class GeekCaterIntegrationHttpTests
         Assert.Equal((newTax, 7.5m), await LineTaxAsync(await TaxedInvoiceAsync(customerId, "2027-01-05", oldTax)));
         // A new line dated before the change takes the tax in force then.
         Assert.Equal((oldTax, 7m), await LineTaxAsync(await TaxedInvoiceAsync(customerId, "2026-12-20", newTax)));
+        // An invoice dated after the change for a December event keeps December's tax when it names the event as its tax point.
+        Assert.Equal((oldTax, 7m), await LineTaxAsync(await TaxedInvoiceAsync(customerId, "2027-01-05", oldTax, taxPointDate: "2026-12-18")));
 
         // The retired tax can no longer change; the list shows what replaced it.
         using (var again = await OwnerCallAsync(HttpMethod.Post, $"/api/Tax/{oldTax}/rate-change", new { rate = 8m, effectiveFrom = "2027-06-01" }))

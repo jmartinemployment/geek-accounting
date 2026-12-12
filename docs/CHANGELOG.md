@@ -13,6 +13,8 @@ Changes collect under `[Unreleased]` as they ship to production and get a versio
 
 ### Added
 
+- An invoice can name its tax point date when it differs from the invoice date. New lines then take the tax in force on that date, so an invoice sent in January for a December event keeps December's tax rate.
+
 - One contact can belong to several clients, with a role at each (for example office manager at one client and board member at another). A connected Geek-Cater business can link an existing contact to another client and remove a contact from one client while it stays on the others.
 
 - A Documents page keeps contracts, agreements, receipts and other files (PDF, JPEG or PNG) in one place, with categories, notes, search, archive and a 30-day trash. Scanned bills and invoices appear there too, and files kept as evidence for a posted bill or invoice can't be deleted.

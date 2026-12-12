@@ -1953,8 +1953,9 @@ namespace Api.Controllers
         }
 
         /// <summary>
-        /// A new line takes the tax in force on the invoice date (P2.6): after a rate change, the tax that replaced the one chosen; before
-        /// it, the one it replaced. Lines already saved (an id) keep the tax and rate they have.
+        /// A new line takes the tax in force on the invoice's tax point (P2.6), its TaxPointDate when given and otherwise its invoice date:
+        /// after a rate change, the tax that replaced the one chosen; before it, the one it replaced. Lines already saved (an id) keep the
+        /// tax and rate they have.
         /// </summary>
         private void ResolveLineTaxesForDate(Dto.Sales.SalesInvoice invoice)
         {
@@ -1963,7 +1964,7 @@ namespace Api.Controllers
                 return;
             var taxes = _db.Taxes.AsNoTracking().ToList();
             var byId = taxes.ToDictionary(t => t.Id);
-            var date = invoice.InvoiceDate.Date;
+            var date = (invoice.TaxPointDate ?? invoice.InvoiceDate).Date;
             foreach (var line in lines)
             {
                 if (!byId.TryGetValue(line.TaxId!.Value, out var tax))
