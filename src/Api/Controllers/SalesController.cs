@@ -1890,6 +1890,35 @@ namespace Api.Controllers
             return null;
         }
 
+        /// <summary>
+        /// A new line takes the tax in force on the invoice date (P2.6): after a rate change, the tax that replaced the one chosen; before
+        /// it, the one it replaced. Lines already saved (an id) keep the tax and rate they have.
+        /// </summary>
+        private void ResolveLineTaxesForDate(Dto.Sales.SalesInvoice invoice)
+        {
+            var lines = invoice.SalesInvoiceLines?.Where(l => l.Id == 0 && l.TaxId is > 0).ToList();
+            if (lines is not { Count: > 0 })
+                return;
+            var taxes = _db.Taxes.AsNoTracking().ToList();
+            var byId = taxes.ToDictionary(t => t.Id);
+            var date = invoice.InvoiceDate.Date;
+            foreach (var line in lines)
+            {
+                if (!byId.TryGetValue(line.TaxId!.Value, out var tax))
+                    continue;
+                for (var hops = 0; hops < 50; hops++)
+                {
+                    if (tax.RetiredFrom is { } retired && date >= retired.Date && tax.ReplacedByTaxId is int next && byId.TryGetValue(next, out var newer))
+                        tax = newer;
+                    else if (tax.EffectiveFrom is { } starts && date < starts.Date && taxes.FirstOrDefault(t => t.ReplacedByTaxId == tax.Id) is { } older)
+                        tax = older;
+                    else
+                        break;
+                }
+                line.TaxId = tax.Id;
+            }
+        }
+
         [HttpPost]
         [Route("SaveSalesInvoice")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesInvoicesCreate)]
@@ -1925,6 +1954,7 @@ namespace Api.Controllers
 
                 if (PrepareGratuityLines(salesInvoiceDto) is { } gratuityRefused)
                     return gratuityRefused;
+                ResolveLineTaxesForDate(salesInvoiceDto);
 
                 bool isNew = salesInvoiceDto.Id == 0;
                 // Saving as anything but a draft issues the invoice, which takes the same permission as issuing it.

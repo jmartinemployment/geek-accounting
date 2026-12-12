@@ -270,7 +270,12 @@ namespace AccountGo.BackendTests.Settings
             Assert.Equal(HttpStatusCode.Conflict, blocked.StatusCode);
             Assert.Equal("This tax is used on invoices or bills. Archive it instead.", (await Json(blocked)).GetProperty("message").GetString());
 
-            var archived = await _fixture.Send(HttpMethod.Put, "/api/Tax/" + taxPubId, new { taxName = "Used", taxCode = "USED", rate = 20, isActive = false }, owner.Token, "tax-use");
+            // A used tax's rate is not edited in place: a new rate is a new tax from a date (P2.6).
+            var newRate = await _fixture.Send(HttpMethod.Put, "/api/Tax/" + taxPubId, new { taxName = "Used", taxCode = "USED", rate = 20, isActive = true }, owner.Token, "tax-use");
+            Assert.Equal(HttpStatusCode.Conflict, newRate.StatusCode);
+            Assert.Contains("Change the rate from a date", (await Json(newRate)).GetProperty("message").GetString());
+
+            var archived = await _fixture.Send(HttpMethod.Put, "/api/Tax/" + taxPubId, new { taxName = "Used", taxCode = "USED", rate = 12, isActive = false }, owner.Token, "tax-use");
             Assert.Equal(HttpStatusCode.OK, archived.StatusCode);
             var issuedPubId = AccountGo.BackendTests.PublicIds.PublicIdTestHelper.PublicIdOf<SalesInvoiceHeader>(_fixture.Factory.Services, issued.Id);
             var again = await _fixture.Send(HttpMethod.Get, "/api/Sales/SalesInvoice?id=" + issuedPubId, token: owner.Token, org: "tax-use");
@@ -280,7 +285,7 @@ namespace AccountGo.BackendTests.Settings
             using (var scope = _fixture.Factory.Services.CreateScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
-                Assert.Equal(20m, db.Taxes.IgnoreQueryFilters().Single(t => t.Id == id).Rate);
+                Assert.Equal(12m, db.Taxes.IgnoreQueryFilters().Single(t => t.Id == id).Rate);
                 Assert.Equal(taxAmount, db.SalesInvoiceLines.IgnoreQueryFilters().Single(l => l.TaxId == id).TaxAmount);
             }
 

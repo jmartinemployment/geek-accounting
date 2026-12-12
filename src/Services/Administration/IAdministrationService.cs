@@ -26,6 +26,8 @@ namespace Services.Administration
         Task<TaxSettingsOutcome> CreateTaxSettingAsync(Dto.TaxSystem.TaxSettingWrite write);
         Task<TaxSettingsOutcome> UpdateTaxSettingAsync(int id, Dto.TaxSystem.TaxSettingWrite write);
         Task<TaxSettingsOutcome> DeleteTaxSettingAsync(int id);
+        /// <summary>A new rate from a date: a new tax takes over; lines already saved keep the old one and its rate.</summary>
+        Task<TaxSettingsOutcome> ChangeTaxRateAsync(int id, Dto.TaxSystem.TaxRateChangeWrite write);
         ICollection<ItemTaxGroup> GetItemTaxGroups(bool includeInActive);
         ICollection<TaxGroup> GetTaxGroups(bool includeInActive);
         void AddNewTax(Tax tax);

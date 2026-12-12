@@ -1,3 +1,4 @@
+using System;
 using Dto.Common;
 namespace Dto.TaxSystem
 {
@@ -31,5 +32,16 @@ namespace Dto.TaxSystem
         public string? PurchaseAccountCode { get; set; }
         public string? PurchaseAccountName { get; set; }
         public bool InUse { get; set; }
+        public DateTime? EffectiveFrom { get; set; }
+        public DateTime? RetiredFrom { get; set; }
+        [PublicId("tax")]
+        public int? ReplacedByTaxId { get; set; }
+    }
+
+    /// <summary>A new rate from a date: a new tax that takes over the name and code; the old one stays on the lines that have it.</summary>
+    public class TaxRateChangeWrite
+    {
+        public decimal Rate { get; set; }
+        public DateTime EffectiveFrom { get; set; }
     }
 }

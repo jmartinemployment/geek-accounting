@@ -18,6 +18,10 @@ interface TaxRow {
   purchaseAccountCode: string | null;
   purchaseAccountName: string | null;
   inUse: boolean;
+  /** A rate change starts a new tax on a date; the old one stays on lines already saved. */
+  effectiveFrom?: string | null;
+  retiredFrom?: string | null;
+  replacedByTaxId?: string | null;
 }
 
 interface AccountNode {
@@ -38,7 +42,13 @@ interface Draft {
   isActive: boolean;
   salesAccountId: string | '';
   purchaseAccountId: string | '';
+  /** On a tax already on saved lines, a different rate starts on this date as a new tax. */
+  inUse: boolean;
+  originalRate: number | null;
+  startsOn: string;
 }
+
+const today = () => new Date().toISOString().slice(0, 10);
 
 const emptyDraft = (): Draft => ({
   id: null,
@@ -48,7 +58,12 @@ const emptyDraft = (): Draft => ({
   isActive: true,
   salesAccountId: '',
   purchaseAccountId: '',
+  inUse: false,
+  originalRate: null,
+  startsOn: today(),
 });
+
+const dateOnly = (value?: string | null) => (value ? value.slice(0, 10) : '');
 
 const fieldClass =
   'w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-subtle)] text-sm text-[var(--text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)]';
@@ -151,10 +166,12 @@ export const TaxSettingsTab: React.FC<TaxSettingsTabProps> = ({ canManage, hasFi
     if (!draft) return;
     setSaving(true);
     setFormError(null);
+    // A tax on saved lines keeps its rate on them: a new rate is a new tax from a date, and the rest saves on this one.
+    const newRateFromDate = Boolean(draft.id && draft.inUse && draft.originalRate !== null && Number(draft.rate) !== draft.originalRate);
     const body: Record<string, unknown> = {
       taxName: draft.taxName.trim(),
       taxCode: draft.taxCode.trim(),
-      rate: Number(draft.rate),
+      rate: newRateFromDate ? draft.originalRate : Number(draft.rate),
     };
     if (draft.id) body.isActive = draft.isActive;
     if (hasFinancials) {
@@ -170,6 +187,14 @@ export const TaxSettingsTab: React.FC<TaxSettingsTabProps> = ({ canManage, hasFi
         body: JSON.stringify(body),
       });
       if (!res.ok) throw new Error(await readError(res));
+      if (newRateFromDate) {
+        const changed = await authFetch(`/api/Tax/${draft.id}/rate-change`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rate: Number(draft.rate), effectiveFrom: draft.startsOn }),
+        });
+        if (!changed.ok) throw new Error(await readError(changed));
+      }
       setDraft(null);
       await load();
     } catch (err) {
@@ -274,6 +299,11 @@ export const TaxSettingsTab: React.FC<TaxSettingsTabProps> = ({ canManage, hasFi
                   <td className="py-2.5 pr-3">
                     {tax.taxName}
                     {tax.isSystem && <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--bg-subtle)]">System</span>}
+                    {tax.retiredFrom ? (
+                      <span className="block text-[11px] text-[var(--text-muted)]">Until {dateOnly(tax.retiredFrom)}; saved lines keep this rate</span>
+                    ) : tax.effectiveFrom ? (
+                      <span className="block text-[11px] text-[var(--text-muted)]">From {dateOnly(tax.effectiveFrom)}</span>
+                    ) : null}
                   </td>
                   <td className="py-2.5 pr-3 font-mono text-xs">{tax.taxCode}</td>
                   <td className="py-2.5 pr-3">{tax.rate}%</td>
@@ -286,11 +316,12 @@ export const TaxSettingsTab: React.FC<TaxSettingsTabProps> = ({ canManage, hasFi
                   </td>
                   {canManage && (
                     <td className="py-2.5 text-right whitespace-nowrap">
-                      {!tax.isSystem && (
+                      {!tax.isSystem && !tax.retiredFrom && (
                         <span className="inline-flex items-center gap-1">
                           <button type="button" title="Edit" aria-label={`Edit ${tax.taxName}`} onClick={() => openDraft({
                             id: tax.id, taxName: tax.taxName, taxCode: tax.taxCode, rate: String(tax.rate), isActive: tax.isActive,
                             salesAccountId: tax.salesAccountId ?? '', purchaseAccountId: tax.purchaseAccountId ?? '',
+                            inUse: tax.inUse, originalRate: tax.rate, startsOn: today(),
                           })} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)]">
                             <Pencil className="w-4 h-4" />
                           </button>
@@ -346,6 +377,14 @@ export const TaxSettingsTab: React.FC<TaxSettingsTabProps> = ({ canManage, hasFi
                 <input type="number" min="0" max="100" step="0.01" value={draft.rate} onChange={(event) => setDraft({ ...draft, rate: event.target.value })} className={`${fieldClass} mt-1`} required />
               </label>
             </div>
+            {draft.id && draft.inUse && draft.originalRate !== null && Number(draft.rate) !== draft.originalRate && (
+              <label className="block text-xs font-semibold text-[var(--text-secondary)]">New rate starts on
+                <input type="date" value={draft.startsOn} onChange={(event) => setDraft({ ...draft, startsOn: event.target.value })} className={`${fieldClass} mt-1`} required />
+                <span className="block mt-1 font-normal text-[var(--text-muted)]">
+                  Invoices and bills already saved keep {draft.originalRate}%. Lines added for dates from then on take {draft.rate}%.
+                </span>
+              </label>
+            )}
             {hasFinancials && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="block text-xs font-semibold text-[var(--text-secondary)]">Sales tax account

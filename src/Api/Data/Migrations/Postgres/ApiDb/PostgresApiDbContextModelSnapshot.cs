@@ -7580,6 +7580,9 @@ namespace Api.Data.Migrations.Postgres.ApiDb
                     b.Property<int>("CompanyId")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("EffectiveFrom")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -7595,6 +7598,12 @@ namespace Api.Data.Migrations.Postgres.ApiDb
 
                     b.Property<decimal>("Rate")
                         .HasColumnType("decimal(18, 2)");
+
+                    b.Property<int?>("ReplacedByTaxId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("RetiredFrom")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int?>("SalesAccountId")
                         .HasColumnType("integer");

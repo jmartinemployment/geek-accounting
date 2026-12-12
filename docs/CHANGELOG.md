@@ -39,6 +39,8 @@ Changes collect under `[Unreleased]` as they ship to production and get a versio
 
 ### Changed
 
+- A tax already on invoices or bills keeps its rate: changing it starts the new rate on a chosen date, and lines already saved keep the old rate. New lines dated from then on take the new rate, and tax groups move to it.
+
 - Signing in with a passkey or an authenticator code is faster: the passkey prompt opens straight away and you reach your workspace with fewer steps.
 - The GitHub README links to a walkthrough showing an invoice and payment in the ledger and trial balance.
 - The GitHub README now introduces the accounting workspace and offers a concise local setup prompt.

@@ -7585,6 +7585,9 @@ namespace Api.Data.Migrations.ApiDb
                     b.Property<int>("CompanyId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("EffectiveFrom")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -7600,6 +7603,12 @@ namespace Api.Data.Migrations.ApiDb
 
                     b.Property<decimal>("Rate")
                         .HasColumnType("decimal(18, 2)");
+
+                    b.Property<int?>("ReplacedByTaxId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("RetiredFrom")
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("SalesAccountId")
                         .HasColumnType("int");

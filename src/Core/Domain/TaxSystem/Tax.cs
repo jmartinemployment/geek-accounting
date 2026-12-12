@@ -37,6 +37,14 @@ namespace Core.Domain.TaxSystem
         public string TaxCode { get; set; } = null!;
         public decimal Rate { get; set; }
         public bool IsActive { get; set; }
+        /// <summary>The first date this tax applies to (a rate change starts a new tax on a chosen date). Null: from the start.</summary>
+        public System.DateTime? EffectiveFrom { get; set; }
+        /// <summary>
+        /// From this date new lines take <see cref="ReplacedByTaxId"/> instead. Lines already saved keep this tax and its rate.
+        /// Null while the tax is current.
+        /// </summary>
+        public System.DateTime? RetiredFrom { get; set; }
+        public int? ReplacedByTaxId { get; set; }
         public virtual Account? SalesAccount { get; set; }
         public virtual Account? PurchasingAccount { get; set; }
 

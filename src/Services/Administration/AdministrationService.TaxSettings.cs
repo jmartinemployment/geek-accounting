@@ -25,6 +25,9 @@ namespace Services.Administration
     {
         public const string SystemTaxMessage = "The system 'No tax' rate can't be changed.";
         public const string TaxInUseMessage = "This tax is used on invoices or bills. Archive it instead.";
+        public const string RateInUseMessage =
+            "This tax is on saved invoice or bill lines, which keep its rate. Change the rate from a date instead, so new lines take the new rate.";
+        public const string RetiredTaxMessage = "This tax was replaced by a newer rate. Change that one instead.";
         private const string SalesAccountCode = "20300";
         private const string PurchaseAccountCode = "10160";
 
@@ -67,10 +70,15 @@ namespace Services.Administration
                 return Task.FromResult(TaxSettingsOutcome.Fail(404, "Tax not found."));
             if (IsSystem(tax))
                 return Task.FromResult(TaxSettingsOutcome.Fail(400, SystemTaxMessage));
+            if (tax.RetiredFrom != null)
+                return Task.FromResult(TaxSettingsOutcome.Fail(409, RetiredTaxMessage));
 
             var error = Validate(write, id, out var name, out var code);
             if (error != null)
                 return Task.FromResult(error);
+            // A saved line's tax keeps its rate; a new rate is a new tax from a date (ChangeTaxRateAsync).
+            if (write.Rate != tax.Rate && TaxIsUsed(tax.Id))
+                return Task.FromResult(TaxSettingsOutcome.Fail(409, RateInUseMessage));
             // A missing account id keeps the account already stored. Create is the path that fills in the defaults.
             var accounts = ResolveAccounts(write, tax.SalesAccountId, tax.PurchasingAccountId);
             if (accounts.Error != null)
@@ -84,6 +92,53 @@ namespace Services.Administration
             tax.PurchasingAccountId = accounts.PurchaseId;
             _taxRepo.Update(tax);
             return Task.FromResult(TaxSettingsOutcome.Ok(ToSetting(Reload(tax.Id), TaxIsUsed(tax.Id))));
+        }
+
+        public Task<TaxSettingsOutcome> ChangeTaxRateAsync(int id, TaxRateChangeWrite write)
+        {
+            var tax = _taxRepo.GetAllIncluding(t => t.TaxGroupTaxes, t => t.ItemTaxGroupTaxes).FirstOrDefault(t => t.Id == id);
+            if (tax == null)
+                return Task.FromResult(TaxSettingsOutcome.Fail(404, "Tax not found."));
+            if (IsSystem(tax))
+                return Task.FromResult(TaxSettingsOutcome.Fail(400, SystemTaxMessage));
+            if (tax.RetiredFrom != null)
+                return Task.FromResult(TaxSettingsOutcome.Fail(409, RetiredTaxMessage));
+            if (write == null || write.Rate < 0 || write.Rate > 100)
+                return Task.FromResult(TaxSettingsOutcome.Fail(400, "Rate must be between 0 and 100."));
+            if (decimal.Round(write.Rate, 2) != write.Rate)
+                return Task.FromResult(TaxSettingsOutcome.Fail(400, "Rate can have at most 2 decimal places."));
+            if (write.Rate == tax.Rate)
+                return Task.FromResult(TaxSettingsOutcome.Fail(400, $"{tax.TaxName} is already {tax.Rate}%."));
+            if (write.EffectiveFrom == default)
+                return Task.FromResult(TaxSettingsOutcome.Fail(400, "Choose the date the new rate starts."));
+            var from = write.EffectiveFrom.Date;
+            if (tax.EffectiveFrom is { } started && from <= started.Date)
+                return Task.FromResult(TaxSettingsOutcome.Fail(400, $"The new rate must start after {started:yyyy-MM-dd}, when the current one started."));
+
+            // The new tax takes over the name, code and accounts from that date.
+            var next = new TaxEntity
+            {
+                TaxName = tax.TaxName,
+                TaxCode = tax.TaxCode,
+                Rate = write.Rate,
+                IsActive = true,
+                SalesAccountId = tax.SalesAccountId,
+                PurchasingAccountId = tax.PurchasingAccountId,
+                EffectiveFrom = from,
+            };
+            _taxRepo.Insert(next);
+
+            // The old tax stays on every line that has it, with its rate. Tax groups now offer the new one to new lines.
+            tax.RetiredFrom = from;
+            tax.ReplacedByTaxId = next.Id;
+            if (from <= DateTime.UtcNow.Date)
+                tax.IsActive = false;
+            foreach (var member in tax.TaxGroupTaxes)
+                member.TaxId = next.Id;
+            foreach (var member in tax.ItemTaxGroupTaxes)
+                member.TaxId = next.Id;
+            _taxRepo.Update(tax);
+            return Task.FromResult(TaxSettingsOutcome.Ok(ToSetting(Reload(next.Id), false)));
         }
 
         public async Task<TaxSettingsOutcome> DeleteTaxSettingAsync(int id)
@@ -120,7 +175,8 @@ namespace Services.Administration
 
             var nameKey = name.ToLowerInvariant();
             var codeKey = code.ToLowerInvariant();
-            var others = _taxRepo.Table.Where(t => exceptId == null || t.Id != exceptId.Value);
+            // A retired tax keeps its name and code on the lines it is on; only current taxes must be unique.
+            var others = _taxRepo.Table.Where(t => (exceptId == null || t.Id != exceptId.Value) && t.RetiredFrom == null);
             if (others.Any(t => t.TaxName.ToLower() == nameKey))
                 return TaxSettingsOutcome.Fail(400, $"A tax named {name} already exists.");
             if (others.Any(t => t.TaxCode.ToLower() == codeKey))
@@ -206,7 +262,10 @@ namespace Services.Administration
             PurchaseAccountId = tax.PurchasingAccountId,
             PurchaseAccountCode = tax.PurchasingAccount?.AccountCode,
             PurchaseAccountName = tax.PurchasingAccount?.AccountName,
-            InUse = inUse
+            InUse = inUse,
+            EffectiveFrom = tax.EffectiveFrom,
+            RetiredFrom = tax.RetiredFrom,
+            ReplacedByTaxId = tax.ReplacedByTaxId,
         };
     }
 }

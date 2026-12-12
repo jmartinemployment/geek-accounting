@@ -42,6 +42,14 @@ namespace Api.Controllers
             return FromOutcome(await _adminService.UpdateTaxSettingAsync(id, write));
         }
 
+        /// <summary>A new rate from a date (P2.6): a new tax takes over the name and code; saved lines keep the old one.</summary>
+        [HttpPost("{id}/rate-change")]
+        [RequirePermission(SystemPermissions.AdminTaxesManage)]
+        public async Task<IActionResult> ChangeRate([Dto.Common.PublicId("tax")] int id, [FromBody] TaxRateChangeWrite write)
+        {
+            return FromOutcome(await _adminService.ChangeTaxRateAsync(id, write));
+        }
+
         [HttpDelete("{id}")]
         [RequirePermission(SystemPermissions.AdminTaxesManage)]
         public async Task<IActionResult> Delete([Dto.Common.PublicId("tax")] int id)

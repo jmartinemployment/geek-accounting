@@ -167,8 +167,23 @@ internal static class GeekCaterEventOutbox
                 events.Add((c.CompanyId, "contact.changed", c.Subject, c.Data));
 
         foreach (var tax in pending.Taxes)
-            events.Add((tax.Entity.CompanyId, "tax.changed", tax.Entity.PublicId,
-                new { taxId = tax.Entity.PublicId, name = tax.Entity.TaxName, rate = tax.Entity.Rate, isActive = tax.Entity.IsActive }));
+        {
+            var t = tax.Entity;
+            // A rate change (P2.6) retires this tax from a date and names the one that replaced it.
+            var replacedBy = t.ReplacedByTaxId is int next
+                ? db.Taxes.IgnoreQueryFilters().AsNoTracking().Where(x => x.Id == next).Select(x => x.PublicId).FirstOrDefault()
+                : null;
+            events.Add((t.CompanyId, "tax.changed", t.PublicId, new
+            {
+                taxId = t.PublicId,
+                name = t.TaxName,
+                rate = t.Rate,
+                isActive = t.IsActive,
+                effectiveFrom = t.EffectiveFrom?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+                retiredFrom = t.RetiredFrom?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+                replacedByTaxId = replacedBy,
+            }));
+        }
 
         foreach (var receipt in pending.Receipts)
         {
