@@ -2769,60 +2769,84 @@ namespace Api.Controllers
             }
         }
 
+        /// <summary>
+        /// A receipt from a client with no invoice yet (a deposit, or money taken ahead of the invoice): Dr the bank, Cr the client's
+        /// customer advances. It is applied to invoices later through SaveAllocation.
+        /// </summary>
+        public sealed class SaveReceiptDto
+        {
+            [PublicId("cus")]
+            public int CustomerId { get; set; }
+            public DateTime ReceiptDate { get; set; }
+            [System.ComponentModel.DataAnnotations.Range(0.01, 100000000, ErrorMessage = "The amount must be greater than zero.")]
+            public decimal Amount { get; set; }
+            /// <summary>The bank it was deposited to. Null uses the workspace's default for receipts, or cash when it has no banks.</summary>
+            [PublicId("ba")]
+            public int? BankAccountId { get; set; }
+            public string? PaymentMethod { get; set; }
+            public string? ReferenceNo { get; set; }
+            public string? Memo { get; set; }
+        }
+
         [HttpPost]
         [Route("SaveReceipt")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesReceiptsCreate)]
-        public IActionResult SaveReceipt([FromBody] dynamic receiptDto)
+        [Api.Middleware.GeekCaterAccess]
+        public IActionResult SaveReceipt([FromBody] SaveReceiptDto receiptDto)
         {
-            string[]? errors = null;
-
             try
             {
                 if (!ModelState.IsValid)
                 {
                     // Collect per-error messages; do not index Errors by ModelState.ErrorCount (ArgumentOutOfRange).
-                    errors = ModelState.Values
-                        .SelectMany(v => v.Errors)
-                        .Select(e => e.ErrorMessage)
-                        .ToArray();
-
-                    return new BadRequestObjectResult(errors);
+                    return new BadRequestObjectResult(ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToArray());
                 }
 
-                // AccountToDebitId is a Bank id; refuse archived / cross-tenant (#413 1C).
-                var bank = _bankAccounts.RequireActiveBank((int)receiptDto.AccountToDebitId);
-                var customer = _tenantGuard.EnsureOwned<Core.Domain.Sales.Customer>((int)receiptDto.CustomerId, "CustomerId");
-                _tenantGuard.EnsureOwned<Core.Domain.Financials.Account>((int)receiptDto.AccountToCreditId, "AccountToCreditId");
+                var receiptDate = receiptDto.ReceiptDate == default ? DateTime.UtcNow.Date : receiptDto.ReceiptDate;
+                if (RefuseIfBooksLocked(receiptDate) is { } locked)
+                    return locked;
 
-                var salesReceipt = new Core.Domain.Sales.SalesReceiptHeader();
-                salesReceipt.Date = receiptDto.ReceiptDate;
-                salesReceipt.CustomerId = receiptDto.CustomerId;
-                salesReceipt.AccountToDebitId = bank.AccountId;
-                salesReceipt.Amount = receiptDto.Amount;
-                salesReceipt.PaymentMethod = receiptDto.PaymentMethod != null ? (string)receiptDto.PaymentMethod : null;
-                salesReceipt.ReferenceNo = receiptDto.ReferenceNo != null ? (string)receiptDto.ReferenceNo : null;
-                salesReceipt.Memo = receiptDto.Memo != null ? (string)receiptDto.Memo : null;
+                var customer = _tenantGuard.EnsureOwned<Core.Domain.Sales.Customer>(receiptDto.CustomerId, "CustomerId");
+                if (customer.CustomerAdvancesAccountId is not int advancesAccountId)
+                    return BadRequest(new { message = "This client has no customer advances account." });
+                // #413 1C: deposit-to bank → receipt default → unlinked cash only when no banks exist.
+                var accountToDebitId = _bankAccounts.ResolveDepositAccountId(receiptDto.BankAccountId);
 
-                if (customer.CustomerAdvancesAccountId != (int)receiptDto.AccountToCreditId)
-                    throw new Exception("Invalid account.");
+                var salesReceipt = new Core.Domain.Sales.SalesReceiptHeader
+                {
+                    Date = receiptDate,
+                    CustomerId = customer.Id,
+                    AccountToDebitId = accountToDebitId,
+                    Amount = receiptDto.Amount,
+                    PaymentMethod = Blank(receiptDto.PaymentMethod),
+                    ReferenceNo = Blank(receiptDto.ReferenceNo),
+                    Memo = Blank(receiptDto.Memo),
+                };
+                salesReceipt.SalesReceiptLines.Add(new Core.Domain.Sales.SalesReceiptLine
+                {
+                    AccountToCreditId = advancesAccountId,
+                    AmountPaid = receiptDto.Amount,
+                    Amount = receiptDto.Amount,
+                    Quantity = 1,
+                });
 
-                var salesReceiptLine = new Core.Domain.Sales.SalesReceiptLine();
-                salesReceiptLine.AccountToCreditId = receiptDto.AccountToCreditId;
-                salesReceiptLine.AmountPaid = receiptDto.Amount;
-                salesReceiptLine.Amount = receiptDto.Amount;
-                salesReceiptLine.Quantity = 1;
-
-                salesReceipt.SalesReceiptLines.Add(salesReceiptLine);
-
+                using var tx = BeginInvoiceNumberingTransaction();
                 _salesService.AddSalesReceiptNoInvoice(salesReceipt);
+                tx.Commit();
 
-                return new ObjectResult(Ok());
+                return Ok(new
+                {
+                    id = salesReceipt.PublicId,
+                    no = salesReceipt.No,
+                    customerId = customer.PublicId,
+                    amount = salesReceipt.Amount,
+                    date = salesReceipt.Date,
+                });
             }
             catch (Exception ex)
             {
                 if (ex is Core.Tenancy.TenantException or Services.Banking.ReconciledPeriodConfirmationRequiredException) throw;
-                errors = new string[1] { ex.InnerException != null ? ex.InnerException.Message : ex.Message };
-                return new BadRequestObjectResult(errors);
+                return new BadRequestObjectResult(new[] { ex.InnerException != null ? ex.InnerException.Message : ex.Message });
             }
         }
 
@@ -2932,7 +2956,10 @@ namespace Api.Controllers
         {
             [PublicId("inv")]
             public int InvoiceId { get; set; }
+            /// <summary>Null skips the line, unless <see cref="AllocateAvailable"/> is set.</summary>
             public decimal? AmountToAllocate { get; set; }
+            /// <summary>With no amount: as much as both the receipt's unallocated amount and the invoice's balance allow.</summary>
+            public bool AllocateAvailable { get; set; }
         }
 
         public sealed class SaveAllocationDto
@@ -2948,6 +2975,7 @@ namespace Api.Controllers
         [HttpPost]
         [Route("SaveAllocation")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesReceiptsCreate)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult SaveAllocation([FromBody] SaveAllocationDto allocationDto)
         {
             string[]? errors = null;
@@ -2972,10 +3000,17 @@ namespace Api.Controllers
                 _tenantGuard.EnsureOwned<Core.Domain.Sales.Customer>(allocationDto.CustomerId, "CustomerId");
                 _tenantGuard.EnsureOwned<Core.Domain.Sales.SalesReceiptHeader>(allocationDto.ReceiptId, "ReceiptId");
 
+                var saved = new List<Core.Domain.Sales.CustomerAllocation>();
                 foreach (var line in allocationDto.AllocationLines)
                 {
                     _tenantGuard.EnsureOwned<Core.Domain.Sales.SalesInvoiceHeader>(line.InvoiceId, "InvoiceId");
                     decimal? amount = line.AmountToAllocate;
+                    if (!amount.HasValue && line.AllocateAvailable)
+                    {
+                        var available = Math.Min(UnallocatedOnReceipt(allocationDto.ReceiptId),
+                            _salesService.GetSalesInvoiceById(line.InvoiceId)?.BalanceDue() ?? 0m);
+                        amount = available > 0m ? Math.Round(available, 2, MidpointRounding.AwayFromZero) : null;
+                    }
                     if (amount.HasValue)
                     {
                         var allocation = new Core.Domain.Sales.CustomerAllocation();
@@ -2986,12 +3021,22 @@ namespace Api.Controllers
                         allocation.Amount = amount.GetValueOrDefault();
 
                         _salesService.SaveCustomerAllocation(allocation);
+                        saved.Add(allocation);
                     }
                 }
 
                 tx.Commit();
 
-                return new ObjectResult(Ok());
+                return Ok(new
+                {
+                    allocations = saved.Select(a => new
+                    {
+                        id = a.PublicId,
+                        invoiceId = _db.SalesInvoiceHeaders.Where(i => i.Id == a.SalesInvoiceHeaderId).Select(i => i.PublicId).FirstOrDefault(),
+                        amount = a.Amount,
+                    }).ToList(),
+                    unallocated = UnallocatedOnReceipt(allocationDto.ReceiptId),
+                });
             }
             catch (Exception ex)
             {
@@ -2999,6 +3044,16 @@ namespace Api.Controllers
                 errors = new string[1] { ex.InnerException != null ? ex.InnerException.Message : ex.Message };
                 return new BadRequestObjectResult(errors);
             }
+        }
+
+        /// <summary>What a receipt has left to apply to invoices.</summary>
+        private decimal UnallocatedOnReceipt(int receiptId)
+        {
+            var receipt = _salesService.GetSalesReceiptById(receiptId);
+            if (receipt is null) return 0m;
+            var total = receipt.SalesReceiptLines is { Count: > 0 } lines ? lines.Sum(l => l.AmountPaid) : receipt.Amount;
+            var allocated = _db.CustomerAllocations.Where(a => a.SalesReceiptHeaderId == receiptId).Sum(a => (decimal?)a.Amount) ?? 0m;
+            return Math.Max(0m, total - allocated);
         }
 
         [HttpGet]

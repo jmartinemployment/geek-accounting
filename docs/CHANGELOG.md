@@ -29,6 +29,8 @@ Changes collect under `[Unreleased]` as they ship to production and get a versio
 
 - A client's contact can be saved with a single name; the last name is optional.
 
+- A connected Geek-Cater business can record a client's deposit as a customer advance, and apply it to the invoice once the invoice is issued.
+
 - Self-hosted installations can opt in to reading uploaded documents locally and review the extracted details before saving.
 
 - Workspace owners can opt in to AI-assisted reading of scanned documents from Settings, where their host offers it, and turn it off again at any time.
