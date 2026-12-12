@@ -27,6 +27,8 @@ Changes collect under `[Unreleased]` as they ship to production and get a versio
 
 - A connected Geek-Cater business hears about changes to its workspace's clients, contacts, invoices, payments and taxes as they happen, in order, through signed webhooks that are retried until they arrive.
 
+- A client's contact can be saved with a single name; the last name is optional.
+
 - Self-hosted installations can opt in to reading uploaded documents locally and review the extracted details before saving.
 
 - Workspace owners can opt in to AI-assisted reading of scanned documents from Settings, where their host offers it, and turn it off again at any time.

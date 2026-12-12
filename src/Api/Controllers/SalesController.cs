@@ -452,8 +452,9 @@ namespace Api.Controllers
             var customer = _db.Customers.Include(c => c.Party).Single(c => c.Id == clientId);
             var firstName = Blank(contactDto.FirstName);
             var lastName = Blank(contactDto.LastName);
-            if (firstName == null || lastName == null)
-                return BadRequest(new { message = "Enter the contact's first and last name." });
+            // A contact may go by one name (a guest who gave only "Ana"); the last name is optional.
+            if (firstName == null)
+                return BadRequest(new { message = "Enter the contact's name." });
             var email = Blank(contactDto.Email);
             if (email != null && ValidEmail(email) == null)
                 return BadRequest(new { message = "Enter a valid email address, or leave it blank." });

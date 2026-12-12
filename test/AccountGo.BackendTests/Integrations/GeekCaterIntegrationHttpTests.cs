@@ -341,6 +341,31 @@ public sealed partial class GeekCaterIntegrationHttpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_contact_can_go_by_one_name()
+    {
+        await ConnectAsync(_companyPublicId);
+        string clientId;
+        using (var saved = await CaterCallAsync(HttpMethod.Post, "/api/Sales/SaveClient", _slug, _businessId, new { name = "Brickell Events" }))
+        {
+            Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+            using var json = JsonDocument.Parse(await saved.Content.ReadAsStringAsync());
+            clientId = json.RootElement.GetProperty("id").GetString()!;
+        }
+
+        using (var contact = await CaterCallAsync(HttpMethod.Post, $"/api/Sales/ClientContact?clientId={clientId}", _slug, _businessId,
+                   new { firstName = "Ana", phone = "305-555-0100", isPrimary = true }))
+        {
+            Assert.Equal(HttpStatusCode.OK, contact.StatusCode);
+            using var json = JsonDocument.Parse(await contact.Content.ReadAsStringAsync());
+            Assert.Contains(json.RootElement.GetProperty("contacts").EnumerateArray(),
+                c => c.GetProperty("firstName").GetString() == "Ana" && c.GetProperty("phone").GetString() == "305-555-0100");
+        }
+
+        using (var nameless = await CaterCallAsync(HttpMethod.Post, $"/api/Sales/ClientContact?clientId={clientId}", _slug, _businessId, new { lastName = "Only" }))
+            Assert.Equal(HttpStatusCode.BadRequest, nameless.StatusCode);
+    }
+
+    [Fact]
     public async Task A_granted_business_reads_the_tax_list_but_cannot_change_it()
     {
         using (var before = await CaterCallAsync(HttpMethod.Get, "/api/Tax", _slug, _businessId))
