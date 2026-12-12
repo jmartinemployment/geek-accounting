@@ -55,6 +55,7 @@ namespace Api.Controllers
 
         [HttpGet("{id}")]
         [RequirePermission(SystemPermissions.SalesCreditsView)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult Get([Dto.Common.PublicId("cn")] int id)
         {
             try
@@ -83,6 +84,7 @@ namespace Api.Controllers
 
         [HttpPost("drafts")]
         [RequirePermission(SystemPermissions.SalesCreditsCreate)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult SaveDraft([FromBody] SaveCustomerCreditDraftRequest request)
         {
             try
@@ -111,6 +113,7 @@ namespace Api.Controllers
 
         [HttpPost("{id}/post")]
         [RequirePermission(SystemPermissions.SalesCreditsPost)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult Post([Dto.Common.PublicId("cn")] int id, [FromBody] PostCustomerCreditRequest request)
         {
             try

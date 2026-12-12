@@ -2646,6 +2646,7 @@ namespace Api.Controllers
         [HttpPost]
         [Route("VoidSalesInvoice")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesInvoicesPost)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult VoidSalesInvoice([Dto.Common.PublicId("inv")] int id, DateTime? date = null)
         {
             try
@@ -2696,6 +2697,7 @@ namespace Api.Controllers
         [HttpPost]
         [Route("IssueSalesInvoice")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesInvoicesPost)]
+        [Api.Middleware.GeekCaterAccess]
         public IActionResult IssueSalesInvoice(
             [Dto.Common.PublicId("inv")] int id,
             string? expectedNo = null,

@@ -173,6 +173,11 @@ namespace Api.Data.Migrations.Postgres.ApiDb
                     b.Property<int>("CompanyId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("ConsentVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<DateTime>("GrantedAt")
                         .HasColumnType("timestamp without time zone");
 

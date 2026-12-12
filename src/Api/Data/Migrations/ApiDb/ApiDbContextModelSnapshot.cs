@@ -173,6 +173,11 @@ namespace Api.Data.Migrations.ApiDb
                     b.Property<int>("CompanyId")
                         .HasColumnType("int");
 
+                    b.Property<int>("ConsentVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.Property<DateTime>("GrantedAt")
                         .HasColumnType("datetime2");
 

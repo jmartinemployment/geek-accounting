@@ -1430,6 +1430,8 @@ WHERE ""DisabledModulesJson"" IS NULL
             AddColumnIfMissing(connection, "Tax", "ReplacedByTaxId", "INTEGER NULL");
             // A contact's role at each client it belongs to (Sprint 2.2).
             AddColumnIfMissing(connection, "CustomerContact", "Role", "TEXT NULL");
+            // The consent a Geek-Cater grant was approved under (Sprint 4.7); earlier grants are version 1.
+            AddColumnIfMissing(connection, "GeekCaterGrants", "ConsentVersion", "INTEGER NOT NULL DEFAULT 1");
 
             AddColumnIfMissing(connection, "SalesInvoiceHeader", "ReceivableAccountId", "INTEGER NULL");
             AddColumnIfMissing(connection, "SalesInvoiceHeader", "CreditedAmount", "TEXT NOT NULL DEFAULT '0'");

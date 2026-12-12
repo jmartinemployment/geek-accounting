@@ -30,6 +30,7 @@ public sealed class GeekCaterOptions
     public const string NotConfigured = "Geek-Cater integration is not configured.";
 
     /// <summary>What a connected business may do in its workspace: clients and their contacts, invoices, receipts.</summary>
+    /// <summary>Version 1 of the consent: what every grant may do.</summary>
     public static readonly IReadOnlyList<string> Permissions = new[]
     {
         SystemPermissions.SalesCustomersView,
@@ -39,6 +40,23 @@ public sealed class GeekCaterOptions
         SystemPermissions.SalesReceiptsView,
         SystemPermissions.SalesReceiptsCreate,
     };
+
+    /// <summary>The consent the connect screen asks for now (Geek-Cater Sprint 4.7).</summary>
+    public const int CurrentConsentVersion = 2;
+
+    /// <summary>Version 2 adds the invoice lifecycle: issue and void invoices, create and post credit notes, apply them.</summary>
+    public static readonly IReadOnlyList<string> InvoiceLifecyclePermissions = new[]
+    {
+        SystemPermissions.SalesInvoicesPost,
+        SystemPermissions.SalesCreditsView,
+        SystemPermissions.SalesCreditsCreate,
+        SystemPermissions.SalesCreditsPost,
+        SystemPermissions.FinancialsSettlementsApply,
+    };
+
+    /// <summary>What a grant approved under <paramref name="consentVersion"/> may do.</summary>
+    public static IReadOnlyList<string> PermissionsFor(int consentVersion) =>
+        consentVersion >= 2 ? Permissions.Concat(InvoiceLifecyclePermissions).ToArray() : Permissions;
 
     public GeekCaterOptions(string? issuer, string clientId, IReadOnlyList<string> redirectOrigins, string publicWebUrl)
     {

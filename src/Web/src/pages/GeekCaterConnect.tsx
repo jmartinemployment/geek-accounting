@@ -151,8 +151,9 @@ export const GeekCaterConnect: React.FC = () => {
         {review && !closed && (
           <>
             <p className="mb-4 text-sm text-[var(--text-muted)]">
-              Geek-Cater will be able to see and change this workspace&apos;s clients and their contacts, draft and read
-              sales invoices, and record payments. It cannot post invoices or reach anything else.
+              Geek-Cater will be able to see and change this workspace&apos;s clients and their contacts, draft, read, issue and
+              void sales invoices for its bookings, create and post credit notes for them, and record payments. It cannot reach
+              anything else. A business that connected before can approve again here to allow this.
             </p>
 
             {!review.subMatches && (

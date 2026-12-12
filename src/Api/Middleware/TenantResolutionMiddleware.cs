@@ -230,13 +230,14 @@ namespace Api.Middleware
             }
 
             var company = resolved.Company;
-            var granted = await db.GeekCaterGrants.AsNoTracking().AnyAsync(g =>
+            var consent = await db.GeekCaterGrants.AsNoTracking().Where(g =>
                 g.ClientId == clientId &&
                 g.CateringBusinessId == businessId &&
                 g.CompanyId == company.Id &&
-                g.RevokedAt == null,
-                context.RequestAborted);
-            if (!granted)
+                g.RevokedAt == null)
+                .Select(g => (int?)g.ConsentVersion)
+                .FirstOrDefaultAsync(context.RequestAborted);
+            if (consent is not int consentVersion)
             {
                 await WriteGrantRefusedAsync(context);
                 return;
@@ -252,7 +253,7 @@ namespace Api.Middleware
             if (tenantContext is TenantContext tenant)
             {
                 tenant.SetTenant(company.Id, company.Slug ?? slug, CompanyMemberRole.Member,
-                    Api.Service.GeekCater.GeekCaterOptions.Permissions, actorId, null,
+                    Api.Service.GeekCater.GeekCaterOptions.PermissionsFor(consentVersion), actorId, null,
                     Core.Authorization.ActorTrustDomain.ScopedService);
             }
 

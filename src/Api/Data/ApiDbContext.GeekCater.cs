@@ -50,6 +50,12 @@ public class GeekCaterGrant
     public string GrantedByUserId { get; set; } = string.Empty;
     public DateTime GrantedAt { get; set; }
     public DateTime? RevokedAt { get; set; }
+    /// <summary>
+    /// What the owner agreed to (<see cref="Api.Service.GeekCater.GeekCaterOptions.PermissionsFor"/>). 1: clients, contacts, draft and read
+    /// invoices, record payments. 2 adds issuing and voiding invoices and creating and posting credit notes. A grant keeps the version it
+    /// was approved under; the owner approves again to move it up.
+    /// </summary>
+    public int ConsentVersion { get; set; } = 1;
 }
 
 public partial class ApiDbContext
@@ -80,6 +86,7 @@ public partial class ApiDbContext
             entity.HasKey(row => row.Id);
             entity.Property(row => row.ClientId).HasMaxLength(100).IsRequired();
             entity.Property(row => row.GrantedByUserId).HasMaxLength(450).IsRequired();
+            entity.Property(row => row.ConsentVersion).HasDefaultValue(1);
             entity.HasOne<Company>()
                 .WithMany()
                 .HasForeignKey(row => row.CompanyId)

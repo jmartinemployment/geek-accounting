@@ -13,6 +13,8 @@ Changes collect under `[Unreleased]` as they ship to production and get a versio
 
 ### Added
 
+- A connected Geek-Cater business can keep a booking's invoice in step with its revisions: issue and void its invoices and create and post credit notes for it. This needs the workspace owner's approval on the connect screen; a business that connected earlier keeps its narrower access until the owner approves again.
+
 - An invoice can name its tax point date when it differs from the invoice date. New lines then take the tax in force on that date, so an invoice sent in January for a December event keeps December's tax rate.
 
 - One contact can belong to several clients, with a role at each (for example office manager at one client and board member at another). A connected Geek-Cater business can link an existing contact to another client and remove a contact from one client while it stays on the others.

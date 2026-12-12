@@ -180,6 +180,35 @@ public sealed class GeekCaterIntegrationController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// The live grant's consent (Geek-Cater Sprint 4.7): its version, whether it may run the invoice lifecycle, and the version the connect
+    /// screen asks for now. Geek-Cater asks the owner to approve again when the grant is older.
+    /// </summary>
+    [AllowAnonymous]
+    [GeekCaterAccess]
+    [HttpGet("grant")]
+    public async Task<IActionResult> Grant(CancellationToken ct)
+    {
+        if (RefuseUnlessGeekCater(out var clientId) is { } refused)
+            return refused;
+        if (!_tenant.CompanyId.HasValue)
+            return Problem400("X-AccountGo-Org and X-Geek-Cater-Business headers are required.");
+        if (!Guid.TryParse(Request.Headers[GeekCaterOptions.BusinessHeader].FirstOrDefault()?.Trim(), out var businessId))
+            return Problem400("X-Geek-Cater-Business header is required.");
+        var companyId = _tenant.CompanyId.Value;
+        var version = await _db.GeekCaterGrants.AsNoTracking()
+            .Where(g => g.ClientId == clientId && g.CateringBusinessId == businessId && g.CompanyId == companyId && g.RevokedAt == null)
+            .Select(g => (int?)g.ConsentVersion)
+            .FirstOrDefaultAsync(ct);
+        if (version is not int consent) return NotFound();
+        return Ok(new
+        {
+            consentVersion = consent,
+            currentConsentVersion = GeekCaterOptions.CurrentConsentVersion,
+            canRunInvoiceLifecycle = consent >= 2,
+        });
+    }
+
     /// <summary>Disconnect: revokes the business's live grant on the workspace named by X-AccountGo-Org.</summary>
     [AllowAnonymous]
     [GeekCaterAccess]
@@ -380,6 +409,7 @@ public sealed class GeekCaterIntegrationController : ControllerBase
                 CompanyId = company.Id,
                 GrantedByUserId = user.Id,
                 GrantedAt = now,
+                ConsentVersion = GeekCaterOptions.CurrentConsentVersion,
             });
             await _db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
