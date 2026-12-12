@@ -1432,6 +1432,12 @@ WHERE ""DisabledModulesJson"" IS NULL
             AddColumnIfMissing(connection, "CustomerContact", "Role", "TEXT NULL");
             // The consent a Geek-Cater grant was approved under (Sprint 4.7); earlier grants are version 1.
             AddColumnIfMissing(connection, "GeekCaterGrants", "ConsentVersion", "INTEGER NOT NULL DEFAULT 1");
+            // Reversing a payment: the receipt keeps its amount and records the reversal; a negative allocation names the one it undoes.
+            AddColumnIfMissing(connection, "SalesReceiptHeader", "ReversalDate", "TEXT NULL");
+            AddColumnIfMissing(connection, "SalesReceiptHeader", "ReversalReason", "TEXT NULL");
+            AddColumnIfMissing(connection, "SalesReceiptHeader", "ReversedAt", "TEXT NULL");
+            AddColumnIfMissing(connection, "SalesReceiptHeader", "ReversalGeneralLedgerHeaderId", "INTEGER NULL");
+            AddColumnIfMissing(connection, "CustomerAllocation", "ReversesAllocationId", "INTEGER NULL");
 
             AddColumnIfMissing(connection, "SalesInvoiceHeader", "ReceivableAccountId", "INTEGER NULL");
             AddColumnIfMissing(connection, "SalesInvoiceHeader", "CreditedAmount", "TEXT NOT NULL DEFAULT '0'");

@@ -32,6 +32,14 @@ namespace Services.Sales
         string PeekNextInvoiceNumber(DateTime? invoiceDate = null);
         IEnumerable<SalesReceiptHeader> GetSalesReceipts();
         SalesReceiptHeader? GetSalesReceiptById(int id);
+
+        /// <summary>
+        /// Reverses a posted receipt on <paramref name="date"/>: a linked reversing entry for the receipt and for each allocation,
+        /// a negative allocation for each so the invoices it paid reopen, and the receipt marked reversed with the reason. Its
+        /// amount and lines stay as they were. Refuses a receipt matched to a bank statement or in a finished reconciliation.
+        /// </summary>
+        SalesReceiptHeader ReverseSalesReceipt(int receiptId, DateTime date, string reason) =>
+            throw new NotSupportedException();
         void UpdateSalesReceipt(SalesReceiptHeader salesReceipt);
         IEnumerable<Customer> GetCustomers();
         Customer? GetCustomerById(int id);

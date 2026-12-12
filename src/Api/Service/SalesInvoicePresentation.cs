@@ -106,11 +106,18 @@ namespace Api.Service
 
             if (salesInvoice.CustomerAllocations != null)
             {
+                // A reversal's negative allocation is not listed: the payment it undoes shows as reversed.
+                var reversed = salesInvoice.CustomerAllocations.Where(a => a.ReversesAllocationId.HasValue)
+                    .ToDictionary(a => a.ReversesAllocationId!.Value);
                 dto.Payments = salesInvoice.CustomerAllocations
+                    .Where(a => !a.ReversesAllocationId.HasValue)
                     .OrderByDescending(a => a.Date)
                     .Select(a => new Dto.Sales.InvoicePaymentItemDto
                     {
                         Id = a.Id,
+                        ReceiptId = a.SalesReceiptHeaderId,
+                        ReversalDate = reversed.TryGetValue(a.Id, out var undo) ? undo.Date : null,
+                        ReversalReason = reversed.ContainsKey(a.Id) ? a.SalesReceiptHeader?.ReversalReason : null,
                         ReceiptNo = Blank(a.SalesReceiptHeader?.No),
                         Date = a.Date,
                         Amount = a.Amount,

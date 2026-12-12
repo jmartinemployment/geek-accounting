@@ -40,6 +40,21 @@ namespace Core.Domain.Sales
         public string? PaymentMethod { get; set; }
         public string? ReferenceNo { get; set; }
         public string? Memo { get; set; }
+
+        /// <summary>
+        /// A reversed receipt keeps its amount, lines and posting; the reversal posts a linked reversing entry on
+        /// <see cref="ReversalDate"/> and a negative allocation for each allocation it had, so each invoice it paid reopens.
+        /// </summary>
+        public DateTime? ReversalDate { get; set; }
+        public string? ReversalReason { get; set; }
+        /// <summary>When the reversal was recorded (UTC).</summary>
+        public DateTime? ReversedAt { get; set; }
+        public int? ReversalGeneralLedgerHeaderId { get; set; }
+        public virtual GeneralLedgerHeader? ReversalGeneralLedgerHeader { get; set; }
+
+        [NotMapped]
+        public bool IsReversed => ReversalDate.HasValue;
+
         public virtual Customer Customer { get; set; } = null!;
         public virtual GeneralLedgerHeader? GeneralLedgerHeader { get; set; }
         public virtual Account? AccountToDebit { get; set; }
@@ -50,6 +65,8 @@ namespace Core.Domain.Sales
         public decimal AvailableAmountToAllocate { get { return GetAvailableAmountToAllocate(); } }
         private decimal GetAvailableAmountToAllocate()
         {
+            // A reversed receipt has nothing left to apply: its money went back.
+            if (IsReversed) return 0m;
             return SalesReceiptLines.Sum(a => a.AmountPaid) - CustomerAllocations.Sum(a => a.Amount);
         }
     }

@@ -24,6 +24,8 @@ namespace Dto.Sales
         public string? ReferenceNo { get; set; }
         public string? PaymentMethod { get; set; }
         public string? Memo { get; set; }
+        public DateTime? ReversalDate { get; set; }
+        public string? ReversalReason { get; set; }
     }
 
     public class SalesReceiptLine : BaseDto

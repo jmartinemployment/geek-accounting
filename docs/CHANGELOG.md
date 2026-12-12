@@ -13,6 +13,8 @@ Changes collect under `[Unreleased]` as they ship to production and get a versio
 
 ### Added
 
+- Reverse a payment from the invoice's payment history: for a bounced check, a returned transfer or a payment recorded by mistake. The payment stays on record with the reason; a reversing journal entry posts on the date you choose, and each invoice it paid is open for that amount again (balances as of earlier dates are unchanged). A payment matched to a bank statement line, or in a finished reconciliation, must be unmatched first, and a locked period is refused.
+
 - A connected Geek-Cater business can keep a booking's invoice in step with its revisions: issue and void its invoices and create and post credit notes for it. This needs the workspace owner's approval on the connect screen; a business that connected earlier keeps its narrower access until the owner approves again.
 
 - An invoice can name its tax point date when it differs from the invoice date. New lines then take the tax in force on that date, so an invoice sent in January for a December event keeps December's tax rate.

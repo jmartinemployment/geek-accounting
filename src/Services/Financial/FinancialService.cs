@@ -2586,6 +2586,32 @@ namespace Services.Financial
             throw new Services.Banking.ReconciledTransactionException(bankName, finished.StatementEndDate);
         }
 
+        public void EnsureNotMatchedToStatement(int generalLedgerHeaderId)
+        {
+            if (_generalLedgerLineRepository == null)
+                return;
+            var lineIds = _generalLedgerLineRepository.Table.Where(l => l.GeneralLedgerHeaderId == generalLedgerHeaderId).Select(l => new { l.Id, l.BankReconciliationId }).ToList();
+            if (lineIds.Count == 0)
+                return;
+            var ids = lineIds.Select(l => l.Id).ToList();
+            if (_bankStatementLineRepo != null)
+            {
+                var matched = _bankStatementLineRepo.Table
+                    .Where(l => l.MatchedGeneralLedgerLineId != null && ids.Contains(l.MatchedGeneralLedgerLineId.Value))
+                    .Select(l => new { l.BankId, l.PostedDate })
+                    .FirstOrDefault();
+                if (matched != null)
+                    throw new Services.Banking.StatementMatchedException(_bankRepo?.GetById(matched.BankId)?.Name ?? "bank", matched.PostedDate, inReconciliation: false);
+            }
+            var ticked = lineIds.Select(l => l.BankReconciliationId).FirstOrDefault(id => id != null);
+            if (ticked is int reconciliationId && _bankReconciliationRepo != null)
+            {
+                var recon = _bankReconciliationRepo.GetById(reconciliationId);
+                if (recon != null)
+                    throw new Services.Banking.StatementMatchedException(_bankRepo?.GetById(recon.BankId)?.Name ?? "bank", recon.StatementEndDate, inReconciliation: true);
+            }
+        }
+
         public GeneralLedgerHeader CreateReversingEntry(int generalLedgerHeaderId, string description, DateTime reversalDate)
         {
             EnsureNotReconciled(generalLedgerHeaderId);

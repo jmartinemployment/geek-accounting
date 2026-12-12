@@ -744,6 +744,72 @@ namespace Services.Sales
             return customerReceiptsWithNoInvoice;
         }
 
+        public SalesReceiptHeader ReverseSalesReceipt(int receiptId, DateTime date, string reason)
+        {
+            var receipt = GetSalesReceiptById(receiptId)
+                ?? throw new KeyNotFoundException("Sales receipt not found.");
+            if (receipt.IsReversed)
+                throw new InvalidOperationException($"This payment was already reversed on {receipt.ReversalDate:yyyy-MM-dd}.");
+            reason = (reason ?? string.Empty).Trim();
+            if (reason.Length == 0)
+                throw new ArgumentException("Say why the payment is reversed.");
+            if (reason.Length > 500)
+                throw new ArgumentException("Keep the reason under 500 characters.");
+            var day = date.Date;
+            if (day < receipt.Date.Date)
+                throw new ArgumentException($"The reversal date ({day:yyyy-MM-dd}) cannot be earlier than the payment date ({receipt.Date:yyyy-MM-dd}).");
+
+            var allocations = (receipt.CustomerAllocations ?? new List<CustomerAllocation>())
+                .Where(a => a.Amount > 0 && a.ReversesAllocationId == null)
+                .ToList();
+
+            // Everything is checked before anything is written: a bank tie anywhere refuses the whole reversal.
+            var entries = new List<int>();
+            if (receipt.GeneralLedgerHeaderId is int receiptEntry) entries.Add(receiptEntry);
+            entries.AddRange(allocations.Where(a => a.GeneralLedgerHeaderId.HasValue).Select(a => a.GeneralLedgerHeaderId!.Value));
+            foreach (var entry in entries)
+            {
+                _financialService.EnsureNotReconciled(entry);
+                _financialService.EnsureNotMatchedToStatement(entry);
+            }
+
+            var label = receipt.No ?? receipt.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            foreach (var allocation in allocations)
+            {
+                int? reversalEntryId = null;
+                if (allocation.GeneralLedgerHeaderId is int allocationEntry)
+                {
+                    var reversal = _financialService.CreateReversingEntry(allocationEntry, $"Reversal of payment {label} applied: {reason}", day);
+                    _financialService.SaveGeneralLedgerEntry(reversal);
+                    reversalEntryId = reversal.Id;
+                }
+                var invoice = GetSalesInvoiceById(allocation.SalesInvoiceHeaderId)
+                    ?? throw new InvalidOperationException($"Invoice #{allocation.SalesInvoiceHeaderId} was not found.");
+                invoice.CustomerAllocations.Add(new CustomerAllocation
+                {
+                    CompanyId = allocation.CompanyId,
+                    CustomerId = allocation.CustomerId,
+                    SalesInvoiceHeaderId = allocation.SalesInvoiceHeaderId,
+                    SalesReceiptHeaderId = receipt.Id,
+                    GeneralLedgerHeaderId = reversalEntryId,
+                    Date = day,
+                    Amount = -allocation.Amount,
+                    ReversesAllocationId = allocation.Id,
+                });
+                invoice.Version++;
+                invoice.RefreshPaymentStatus();
+                _salesInvoiceRepo.Update(invoice);
+            }
+
+            if (receipt.GeneralLedgerHeaderId is int postedEntry)
+                receipt.ReversalGeneralLedgerHeader = _financialService.CreateReversingEntry(postedEntry, $"Reversal of payment {label}: {reason}", day);
+            receipt.ReversalDate = day;
+            receipt.ReversalReason = reason;
+            receipt.ReversedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
+            _salesReceiptRepo.Update(receipt);
+            return receipt;
+        }
+
         public void SaveCustomerAllocation(CustomerAllocation allocation)
         {
             //Revenue recognition. Debit the customer advances (liability) account and credit the revenue account.
@@ -767,6 +833,8 @@ namespace Services.Sales
                 throw new InvalidOperationException("Cannot allocate to a draft invoice.");
             if (invoice.Status == SalesInvoiceStatus.Void)
                 throw new InvalidOperationException("Cannot allocate to a void invoice.");
+            if (receipt.IsReversed)
+                throw new InvalidOperationException("This payment was reversed; it has nothing left to apply.");
 
             var customer = invoice.Customer ?? GetCustomerById(invoice.CustomerId);
             var arAccountId = customer?.AccountsReceivableAccountId

@@ -30,6 +30,11 @@ namespace Core.Domain.Sales
         public int? GeneralLedgerHeaderId { get; set; }
         public DateTime Date { get; set; }
         public decimal Amount { get; set; }
+        /// <summary>
+        /// Set on the negative allocation a receipt reversal adds, dated the reversal date: the allocation it undoes. Balances
+        /// sum allocations by date, so the invoice reopens from the reversal date and earlier as-of figures are unchanged.
+        /// </summary>
+        public int? ReversesAllocationId { get; set; }
 
         public virtual Customer Customer { get; set; } = null!;
         public virtual SalesInvoiceHeader SalesInvoiceHeader { get; set; } = null!;

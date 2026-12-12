@@ -44,6 +44,8 @@ internal static class GeekCaterEventOutbox
         public List<(EntityEntry<SalesInvoiceHeader> Entry, SalesInvoiceStatus? Before)> Invoices { get; } = new();
         public HashSet<int> BalanceChangedInvoiceIds { get; } = new();
         public List<EntityEntry<SalesReceiptHeader>> Receipts { get; } = new();
+        /// <summary>Receipts this save reverses.</summary>
+        public List<EntityEntry<SalesReceiptHeader>> ReversedReceipts { get; } = new();
         public List<EntityEntry<CustomerAllocation>> Allocations { get; } = new();
         public List<EntityEntry<Tax>> Taxes { get; } = new();
         /// <summary>Event data for rows this save deletes, keyed by type then id.</summary>
@@ -129,8 +131,20 @@ internal static class GeekCaterEventOutbox
                 case SalesReceiptHeader when entry.State == EntityState.Added:
                     pending.Receipts.Add(db.Entry((SalesReceiptHeader)entry.Entity));
                     break;
+                case SalesReceiptHeader when entry.State == EntityState.Modified:
+                    var receiptEntry = db.Entry((SalesReceiptHeader)entry.Entity);
+                    var reversal = receiptEntry.Property(r => r.ReversalDate);
+                    if (reversal.IsModified && reversal.OriginalValue is null && reversal.CurrentValue is not null)
+                        pending.ReversedReceipts.Add(receiptEntry);
+                    break;
                 case CustomerAllocation allocation:
-                    if (entry.State == EntityState.Added)
+                    // A reversal's negative allocation is not a new payment: the invoice's balance changes, and receipt.reversed says why.
+                    if (entry.State == EntityState.Added && allocation.ReversesAllocationId.HasValue)
+                    {
+                        if (allocation.SalesInvoiceHeaderId > 0)
+                            pending.BalanceChangedInvoiceIds.Add(allocation.SalesInvoiceHeaderId);
+                    }
+                    else if (entry.State == EntityState.Added)
                         pending.Allocations.Add(db.Entry((CustomerAllocation)entry.Entity));
                     else if (allocation.SalesInvoiceHeaderId > 0)
                         pending.BalanceChangedInvoiceIds.Add(allocation.SalesInvoiceHeaderId);
@@ -200,6 +214,40 @@ internal static class GeekCaterEventOutbox
                 amount = receipt.Entity.Amount,
                 date = receipt.Entity.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
             }));
+        }
+
+        foreach (var receipt in pending.ReversedReceipts)
+        {
+            var r = receipt.Entity;
+            var customerPublicId = db.Customers.IgnoreQueryFilters().Where(c => c.Id == r.CustomerId).Select(c => c.PublicId).FirstOrDefault();
+            // The reversal's allocations were written before the receipt was marked, so they are here.
+            var undone = db.CustomerAllocations.IgnoreQueryFilters().AsNoTracking()
+                .Where(a => a.SalesReceiptHeaderId == r.Id && a.ReversesAllocationId != null)
+                .Select(a => new { a.SalesInvoiceHeaderId, a.Amount, a.ReversesAllocationId })
+                .ToList();
+            var originals = undone.Select(a => a.ReversesAllocationId!.Value).ToList();
+            var allocationIds = db.CustomerAllocations.IgnoreQueryFilters().AsNoTracking()
+                .Where(a => originals.Contains(a.Id)).ToDictionary(a => a.Id, a => a.PublicId);
+            var reopenedIds = undone.Select(a => a.SalesInvoiceHeaderId).Distinct().ToList();
+            var invoicePublicIds = db.SalesInvoiceHeaders.IgnoreQueryFilters().AsNoTracking()
+                .Where(i => reopenedIds.Contains(i.Id)).ToDictionary(i => i.Id, i => i.PublicId);
+            events.Add((r.CompanyId, "receipt.reversed", r.PublicId, new
+            {
+                receiptId = r.PublicId,
+                customerId = customerPublicId,
+                amount = r.Amount,
+                date = r.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+                reversalDate = r.ReversalDate!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+                reason = r.ReversalReason,
+                allocations = undone.Select(a => new
+                {
+                    allocationId = allocationIds.GetValueOrDefault(a.ReversesAllocationId!.Value),
+                    invoiceId = invoicePublicIds.GetValueOrDefault(a.SalesInvoiceHeaderId),
+                    amount = -a.Amount,
+                }).ToList(),
+            }));
+            foreach (var id in reopenedIds)
+                pending.BalanceChangedInvoiceIds.Add(id);
         }
 
         foreach (var allocation in pending.Allocations)

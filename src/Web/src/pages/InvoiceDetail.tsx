@@ -24,6 +24,7 @@ import {
 import {
   TenantContextType,
   Invoice,
+  InvoicePaymentItem,
   InvoiceStatus,
   RecordPaymentPayload,
 } from '../types';
@@ -118,6 +119,10 @@ export const InvoiceDetail: React.FC = () => {
   const [isVoidModalOpen, setIsVoidModalOpen] = useState<boolean>(false);
   const [isSubmittingVoid, setIsSubmittingVoid] = useState<boolean>(false);
   const [voidError, setVoidError] = useState<string | null>(null);
+  // Reversing a payment (a bounced check, a returned transfer, a payment recorded by mistake).
+  const [reversingPayment, setReversingPayment] = useState<InvoicePaymentItem | null>(null);
+  const [isSubmittingReversal, setIsSubmittingReversal] = useState<boolean>(false);
+  const [reversalError, setReversalError] = useState<string | null>(null);
 
   // Currency
   const currencySymbol = getCurrencySymbol(currentOrg.currency);
@@ -330,6 +335,30 @@ export const InvoiceDetail: React.FC = () => {
       setPaymentError(err.message || 'An error occurred while saving the payment.');
     } finally {
       setIsSubmittingPayment(false);
+    }
+  };
+
+  const handleReversePayment = async (date: string, reason: string) => {
+    if (!reversingPayment?.receiptId) return;
+    setIsSubmittingReversal(true);
+    setReversalError(null);
+    try {
+      const res = await authFetch(`/api/Sales/ReverseReceipt?id=${encodeURIComponent(reversingPayment.receiptId)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date, reason }),
+      });
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => null);
+        throw new Error(errorData?.message || 'The payment could not be reversed.');
+      }
+      setSuccessBanner(`The payment of ${formatCurrency(reversingPayment.amount)} was reversed. The invoice is open for it again.`);
+      setReversingPayment(null);
+      await fetchInvoice();
+    } catch (err: any) {
+      setReversalError(err.message || 'The payment could not be reversed.');
+    } finally {
+      setIsSubmittingReversal(false);
     }
   };
 
@@ -708,6 +737,7 @@ export const InvoiceDetail: React.FC = () => {
   const canIssue = hasPermission('sales.invoices.post') && salesWritable;
   const canEdit = hasPermission('sales.invoices.create') && salesWritable && invoice.status === 'Draft';
   const canDelete = hasPermission('sales.invoices.create') && salesWritable && invoice.status === 'Draft';
+  const canReversePayments = hasPermission('sales.receipts.create') && salesWritable;
   const canVoid = canIssue && invoice.status !== 'Draft' && invoice.status !== 'Void' && invoice.status !== 'Paid' && invoice.paidAmount === 0 && invoice.balanceDue > 0;
   const canEmail = hasPermission('sales.invoices.create') && salesWritable && invoice.status !== 'Draft' && invoice.status !== 'Void' && invoice.status !== 'Paid' && invoice.balanceDue > 0 && !!invoice.recipientEmail;
   // Follow-up copy for unpaid issued invoices (Open / Overdue / Partially Paid). API enforces the same.
@@ -1148,11 +1178,12 @@ export const InvoiceDetail: React.FC = () => {
                   <th className="py-3 px-4">Reference #</th>
                   <th className="py-3 px-4">Notes</th>
                   <th className="py-3 px-4 text-right">Amount</th>
+                  {canReversePayments && <th className="py-3 px-4"><span className="sr-only">Actions</span></th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
                 {invoice.payments.map((p) => (
-                  <tr key={p.id} className="hover:bg-[var(--bg-surface-hover)]/30 transition">
+                  <tr key={p.id} className={`hover:bg-[var(--bg-surface-hover)]/30 transition ${p.reversalDate ? 'text-[var(--text-muted)]' : ''}`}>
                     <td className="py-3 px-4 text-[var(--text-main)]">
                       {new Date(p.date).toLocaleDateString(undefined, {
                         year: 'numeric',
@@ -1167,11 +1198,32 @@ export const InvoiceDetail: React.FC = () => {
                       {p.referenceNo || p.receiptNo || '—'}
                     </td>
                     <td className="py-3 px-4 text-[var(--text-secondary)] text-xs">
-                      {p.notes || '—'}
+                      {p.reversalDate ? (
+                        <span className="font-semibold text-rose-500">
+                          Reversed {new Date(p.reversalDate).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
+                          {p.reversalReason ? `: ${p.reversalReason}` : ''}
+                        </span>
+                      ) : (p.notes || '—')}
                     </td>
-                    <td className="py-3 px-4 text-right font-semibold font-mono text-emerald-500">
+                    <td className={`py-3 px-4 text-right font-semibold font-mono ${p.reversalDate ? 'line-through text-[var(--text-muted)]' : 'text-emerald-500'}`}>
                       {formatCurrency(p.amount)}
                     </td>
+                    {canReversePayments && (
+                      <td className="py-3 px-4 text-right">
+                        {!p.reversalDate && p.receiptId && (
+                          <button
+                            type="button"
+                            className="text-xs font-semibold text-rose-500 hover:underline"
+                            onClick={() => {
+                              setReversalError(null);
+                              setReversingPayment(p);
+                            }}
+                          >
+                            Reverse
+                          </button>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -1492,6 +1544,23 @@ export const InvoiceDetail: React.FC = () => {
           onIssueOnly={handleIssueOnly}
           onSend={handleSendEmail}
           onCancel={() => setSendDialogMode(null)}
+        />
+      )}
+
+      {reversingPayment && (
+        <VoidDialog
+          title={`Reverse the payment of ${formatCurrency(reversingPayment.amount)}?`}
+          message="Use this for a bounced check, a returned transfer or a payment recorded by mistake. The payment stays on record; a reversing journal entry posts on the date you choose, and every invoice it paid is open for that amount again. A payment matched to a bank statement line must be unmatched first."
+          confirmLabel="Reverse payment"
+          minDate={reversingPayment.date ? reversingPayment.date.slice(0, 10) : undefined}
+          requireReason
+          error={reversalError}
+          busy={isSubmittingReversal}
+          onConfirm={(date, reason) => handleReversePayment(date, reason)}
+          onCancel={() => {
+            setReversingPayment(null);
+            setReversalError(null);
+          }}
         />
       )}
 

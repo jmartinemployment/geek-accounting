@@ -5982,6 +5982,9 @@ namespace Api.Data.Migrations.ApiDb
                         .HasColumnType("nvarchar(32)")
                         .HasDefaultValue("");
 
+                    b.Property<int?>("ReversesAllocationId")
+                        .HasColumnType("int");
+
                     b.Property<int>("SalesInvoiceHeaderId")
                         .HasColumnType("int");
 
@@ -5995,6 +5998,8 @@ namespace Api.Data.Migrations.ApiDb
                     b.HasIndex("PublicId")
                         .IsUnique()
                         .HasFilter("[PublicId] <> ''");
+
+                    b.HasIndex("ReversesAllocationId");
 
                     b.HasIndex("SalesInvoiceHeaderId");
 
@@ -7151,6 +7156,19 @@ namespace Api.Data.Migrations.ApiDb
                     b.Property<string>("ReferenceNo")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("ReversalDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReversalGeneralLedgerHeaderId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReversalReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReversedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("Status")
                         .HasColumnType("int");
 
@@ -7165,6 +7183,8 @@ namespace Api.Data.Migrations.ApiDb
                     b.HasIndex("PublicId")
                         .IsUnique()
                         .HasFilter("[PublicId] <> ''");
+
+                    b.HasIndex("ReversalGeneralLedgerHeaderId");
 
                     b.ToTable("SalesReceiptHeader");
                 });
@@ -10173,11 +10193,18 @@ namespace Api.Data.Migrations.ApiDb
                         .WithMany()
                         .HasForeignKey("GeneralLedgerHeaderId");
 
+                    b.HasOne("Core.Domain.Financials.GeneralLedgerHeader", "ReversalGeneralLedgerHeader")
+                        .WithMany()
+                        .HasForeignKey("ReversalGeneralLedgerHeaderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("AccountToDebit");
 
                     b.Navigation("Customer");
 
                     b.Navigation("GeneralLedgerHeader");
+
+                    b.Navigation("ReversalGeneralLedgerHeader");
                 });
 
             modelBuilder.Entity("Core.Domain.Sales.SalesReceiptLine", b =>

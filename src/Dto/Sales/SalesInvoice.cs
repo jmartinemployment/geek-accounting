@@ -162,7 +162,13 @@ namespace Dto.Sales
     {
         [PublicId("alloc")]
         public int Id { get; set; }
+        /// <summary>The payment (receipt) this came from; reversing acts on it.</summary>
+        [PublicId("rcpt")]
+        public int ReceiptId { get; set; }
         public string? ReceiptNo { get; set; }
+        /// <summary>Set when the payment was reversed: the date it was reversed and why. The amount no longer counts as paid.</summary>
+        public DateTime? ReversalDate { get; set; }
+        public string? ReversalReason { get; set; }
         public DateTime Date { get; set; }
         public decimal Amount { get; set; }
         public string? PaymentMethod { get; set; }

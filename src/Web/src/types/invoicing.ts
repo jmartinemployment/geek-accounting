@@ -22,7 +22,12 @@ export interface InvoiceLineItem {
 
 export interface InvoicePaymentItem {
   id: string;
+  /** The payment (receipt) this came from; reversing acts on it. */
+  receiptId?: string;
   receiptNo?: string;
+  /** Set when the payment was reversed: it no longer counts as paid. */
+  reversalDate?: string | null;
+  reversalReason?: string | null;
   date: string;
   amount: number;
   paymentMethod?: string;

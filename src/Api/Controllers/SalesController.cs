@@ -1616,7 +1616,9 @@ namespace Api.Controllers
                     RemainingAmountToAllocate = salesReceipt.AvailableAmountToAllocate,
                     PaymentMethod = salesReceipt.PaymentMethod,
                     ReferenceNo = salesReceipt.ReferenceNo,
-                    Memo = salesReceipt.Memo
+                    Memo = salesReceipt.Memo,
+                    ReversalDate = salesReceipt.ReversalDate,
+                    ReversalReason = salesReceipt.ReversalReason
                 };
 
                 salesReceiptsDto.Add(salesReceiptDto);
@@ -1650,7 +1652,9 @@ namespace Api.Controllers
                 AccountToCreditId = creditAccountId,
                 PaymentMethod = salesReceipt.PaymentMethod,
                 ReferenceNo = salesReceipt.ReferenceNo,
-                Memo = salesReceipt.Memo
+                Memo = salesReceipt.Memo,
+                ReversalDate = salesReceipt.ReversalDate,
+                ReversalReason = salesReceipt.ReversalReason
             };
 
             return new ObjectResult(salesReceiptDto);
@@ -2995,6 +2999,61 @@ namespace Api.Controllers
             public string? Memo { get; set; }
         }
 
+        public sealed class ReverseReceiptBody
+        {
+            public DateTime? Date { get; set; }
+            public string? Reason { get; set; }
+        }
+
+        /// <summary>
+        /// Reverses a payment (a bounced check, a returned transfer, a payment recorded by mistake): the receipt stays as it was,
+        /// a linked reversing entry posts on the reversal date, and each invoice it paid reopens by what it had applied.
+        /// </summary>
+        [HttpPost]
+        [Route("ReverseReceipt")]
+        [RequirePermission(Core.Domain.Security.SystemPermissions.SalesReceiptsCreate)]
+        public IActionResult ReverseReceipt([Dto.Common.PublicId("rcpt")] int id, [FromBody] ReverseReceiptBody? body)
+        {
+            if (body?.Date is not { } date || date == default)
+                return BadRequest(new { message = "Reversal date is required." });
+            if (string.IsNullOrWhiteSpace(body.Reason))
+                return BadRequest(new { message = "Say why the payment is reversed." });
+            if (RefuseIfBooksLocked(date.Date) is { } locked)
+                return locked;
+            try
+            {
+                using var tx = _db.Database.BeginTransaction();
+                var receipt = _salesService.ReverseSalesReceipt(id, date.Date, body.Reason);
+                tx.Commit();
+                return Ok(new
+                {
+                    receiptId = receipt.PublicId,
+                    reversalDate = receipt.ReversalDate,
+                    reason = receipt.ReversalReason,
+                });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Services.Banking.StatementMatchedException ex)
+            {
+                return Conflict(new { message = ex.Message, code = Services.Banking.StatementMatchedException.ErrorCode });
+            }
+            catch (Services.Banking.ReconciledTransactionException ex)
+            {
+                return Conflict(new { message = ex.Message, code = Services.Banking.ReconciledTransactionException.ErrorCode });
+            }
+            catch (Core.Domain.BooksLockedException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException && ex is not Core.Tenancy.TenantException)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
         [HttpPost]
         [Route("UpdateReceipt")]
         [RequirePermission(Core.Domain.Security.SystemPermissions.SalesReceiptsCreate)]
@@ -3178,7 +3237,7 @@ namespace Api.Controllers
         private decimal UnallocatedOnReceipt(int receiptId)
         {
             var receipt = _salesService.GetSalesReceiptById(receiptId);
-            if (receipt is null) return 0m;
+            if (receipt is null || receipt.IsReversed) return 0m;
             var total = receipt.SalesReceiptLines is { Count: > 0 } lines ? lines.Sum(l => l.AmountPaid) : receipt.Amount;
             var allocated = _db.CustomerAllocations.Where(a => a.SalesReceiptHeaderId == receiptId).Sum(a => (decimal?)a.Amount) ?? 0m;
             return Math.Max(0m, total - allocated);

@@ -893,6 +893,12 @@ namespace Api.Data
             builder.Entity<SalesReceiptHeader>()
                 .Property(p => p.Amount)
                 .HasColumnType("decimal(18, 2)");
+            builder.Entity<SalesReceiptHeader>(entity =>
+            {
+                entity.Property(e => e.ReversalReason).HasMaxLength(500);
+                entity.HasOne(e => e.ReversalGeneralLedgerHeader).WithMany().HasForeignKey(e => e.ReversalGeneralLedgerHeaderId).OnDelete(DeleteBehavior.Restrict);
+            });
+            builder.Entity<CustomerAllocation>().HasIndex(e => e.ReversesAllocationId);
 
             builder.Entity<SalesReceiptLine>()
                 .Property(p => p.Amount)

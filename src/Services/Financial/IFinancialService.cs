@@ -93,6 +93,12 @@ namespace Services.Financial
         void UpdateJournalEntry(JournalEntryHeader journalEntry, bool posted = false);
         GeneralLedgerHeader? GetGeneralLedgerHeader(int id);
         GeneralLedgerHeader CreateReversingEntry(int generalLedgerHeaderId, string description, DateTime reversalDate);
+
+        /// <summary>
+        /// Throws <see cref="Services.Banking.StatementMatchedException"/> when a bank statement line is matched to one of the
+        /// entry's lines, or a reconciliation in progress has ticked one. Reversing must not unmatch silently.
+        /// </summary>
+        void EnsureNotMatchedToStatement(int generalLedgerHeaderId) { }
         /// <summary>Throws <see cref="Services.Banking.ReconciledTransactionException"/> when any line on the header is stamped by a finished reconciliation.</summary>
         void EnsureNotReconciled(int generalLedgerHeaderId);
         IEnumerable<GeneralLedgerLine> GetGeneralLedgerLines(int generalLedgerHeaderId);
