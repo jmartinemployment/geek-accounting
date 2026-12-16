@@ -105,7 +105,7 @@ export const CliAuthorize: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-main)] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-sm">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
           <div className="h-10 w-10 rounded-xl bg-[var(--brand-primary)]/10 flex items-center justify-center">
             <Terminal className="h-5 w-5 text-[var(--brand-primary)]" />
@@ -174,7 +174,7 @@ export const CliAuthorize: React.FC = () => {
         )}
 
         <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
-          <Link to="/select-org" className="text-[var(--brand-primary)]">Back to Geek Accounting</Link>
+          <Link to="/select-org" className="text-[var(--brand-primary)]">Back to Geek-Accounting</Link>
         </p>
       </div>
     </div>

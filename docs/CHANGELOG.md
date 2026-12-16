@@ -66,6 +66,7 @@ Changes collect under `[Unreleased]` as they ship to production and get a versio
 
 ### Fixed
 
+- Connected-app and CLI authorization screens now render on the themed card surface color instead of a transparent background, and expired connection messages name the requesting application (Geek-Cater or Geek-POS) accurately.
 - Saving control-account mappings on Credits & settlements no longer clears every mapping.
 - An invoice line's own account no longer disappears when the invoice is paid or posted by someone who cannot view the chart of accounts.
 

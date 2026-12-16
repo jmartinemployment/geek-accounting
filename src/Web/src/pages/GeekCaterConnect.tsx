@@ -111,10 +111,11 @@ export const GeekCaterConnect: React.FC = () => {
     );
   }
 
+  const appLabel = review?.appName ?? (review?.app === 'geek-pos' ? 'Geek-POS' : 'Geek-Cater');
   const closed = review && review.status !== 'pending';
   const closedMessage =
     review?.status === 'expired'
-      ? 'This connection request expired. Start again from Geek-Cater.'
+      ? `This connection request expired. Start again from ${appLabel}.`
       : review?.status === 'approved'
         ? 'This connection request was already approved.'
         : review?.status === 'denied'
@@ -123,7 +124,7 @@ export const GeekCaterConnect: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-main)] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-sm">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
           <div className="h-10 w-10 rounded-xl bg-[var(--brand-primary)]/10 flex items-center justify-center">
             <Link2 className="h-5 w-5 text-[var(--brand-primary)]" />
