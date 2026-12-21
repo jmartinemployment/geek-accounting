@@ -11,7 +11,16 @@ Changes collect under `[Unreleased]` as they ship to production and get a versio
 
 ## [Unreleased]
 
+### Changed
+
+- Refreshed the default theme, sign-in screens (matched to GeekOAuth's clean white card on navy), workspace picker, setup wizard, sidebar, and dashboard KPI cards to follow the official Geek @ Your Spot style guide palette (`#0B162A` navy, `#132340` panel surfaces, `#C83803` orange, `#025E73` ocean accent, Sora/Figtree typography), with hairline borders, elevated cards, and no duplicate logo wordmarks.
+- Made Sign in with Geek @ Your Spot (GeekOAuth) the primary sign-in flow when configured, with the email-code form tucked behind "Use email code instead".
+- Consolidated remaining user-facing branding (support contact, legal links, recovery code exports, and invitation emails) into configurable white-label settings, and moved the default badge in the Appearance picker to the actual default theme.
+- Improved onboarding clarity: sign-in code confirmation wording no longer implies an account exists when it may not, the single-plan Community step renders as a clear summary card instead of a one-option picker, the Workspace URL field shows a live address preview, reporting defaults to US GAAP with plain-English explanations, and custom sending domain availability explains that invoices still send from the platform address.
+
 ### Added
+
+- Optional one-click read-only demo sign-in (`ENABLE_DEMO_LOGIN=true`): adds an "Explore live demo" button on the sign-in screen backed by a dedicated `Auditor / Viewer` demo account (`demo@geekatyourspot.com` by default, configurable via `DEMO_USER_EMAIL`) restricted strictly to the sample workspace (`CompanyId = 1`), with a 2-hour session expiry, rate limiting, and server-side blocking of all mutating requests.
 
 - Geek-POS, the Geek payments service, can be connected to a workspace the way Geek-Cater is, with its own narrower access. It posts each card or PayPal payment it takes: a receipt for the full amount into a clearing bank account for the provider (for example "PayPal clearing", made the first time), applied to the invoice when there is one, the provider's fee as a bank fee out of that account, and refunds. Posting the same payment or refund again changes nothing, and the clearing account reconciles against the provider's payouts.
 

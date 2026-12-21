@@ -48,49 +48,49 @@
   --bg-muted: var(--bg-subtle);
 }
 
-/* ── 1. Default Geek @ Your Spot (style guide) ────────────────── */
+/* ── 1. Default Geek @ Your Spot (official style guide tokens) ── */
 :root,
 [data-theme="geek"][data-scheme="dark"] {
   --bg-canvas: #0B162A;
-  --bg-surface: #023059;
-  --bg-surface-hover: #024059;
-  --bg-subtle: #0B162A;
+  --bg-surface: #132340;
+  --bg-surface-hover: #1A2F54;
+  --bg-subtle: #08101F;
   --bg-sidebar: #0B162A;
   --bg-header: #0B162A;
-  --text-main: #ffffff;
+  --text-main: #FFFFFF;
   --text-secondary: rgba(255, 255, 255, 0.72);
-  --text-muted: rgba(255, 255, 255, 0.55);
+  --text-muted: rgba(255, 255, 255, 0.56);
   --brand-primary: #C83803;
   --brand-hover: #8C4E2A;
-  --brand-text: #ffffff;
+  --brand-text: #FFFFFF;
   --brand-subtle: rgba(200, 56, 3, 0.16);
   --brand-ring: rgba(200, 56, 3, 0.40);
-  --accent: #C83803;
+  --accent: #025E73;
   --border-subtle: rgba(255, 255, 255, 0.14);
-  --shadow-ambient: rgba(0, 0, 0, 0.45);
+  --shadow-ambient: rgba(0, 0, 0, 0.42);
   --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
   color-scheme: dark;
 }
 
 [data-theme="geek"][data-scheme="light"] {
-  --bg-canvas: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-surface-hover: #f4f6f8;
-  --bg-subtle: #f4f6f8;
+  --bg-canvas: #F4F6F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #EEF2F6;
+  --bg-subtle: #EEF2F6;
   --bg-sidebar: #0B162A;
-  --bg-header: #ffffff;
+  --bg-header: #FFFFFF;
   --text-main: #0B162A;
-  --text-secondary: #023059;
-  --text-muted: #025E73;
+  --text-secondary: #334155;
+  --text-muted: #5B6578;
   --brand-primary: #C83803;
   --brand-hover: #8C4E2A;
-  --brand-text: #ffffff;
+  --brand-text: #FFFFFF;
   --brand-subtle: rgba(200, 56, 3, 0.10);
-  --brand-ring: rgba(200, 56, 3, 0.25);
-  --accent: #023059;
-  --border-subtle: rgba(11, 22, 42, 0.14);
-  --shadow-ambient: rgba(11, 22, 42, 0.08);
+  --brand-ring: rgba(200, 56, 3, 0.28);
+  --accent: #025E73;
+  --border-subtle: #D5DCE6;
+  --shadow-ambient: rgba(11, 22, 42, 0.06);
   --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
   color-scheme: light;
@@ -101,37 +101,39 @@
 [data-theme="geek"] h3 {
   font-family: var(--font-display);
   font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 [data-theme="geek"] .btn-primary {
-  border-radius: 4px;
-  font-weight: 500;
+  border-radius: 6px;
+  font-weight: 600;
 }
 
-/* Solid navy chrome — no frosted slate overlay on the style-guide navy. */
+/* Official navy sidebar chrome with clean hairline edge. */
 [data-theme="geek"] aside {
   background-color: #0B162A;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 [data-theme="geek"][data-scheme="light"] aside {
-  color: #ffffff;
-  --text-main: #ffffff;
+  color: #FFFFFF;
+  --text-main: #FFFFFF;
   --text-secondary: rgba(255, 255, 255, 0.72);
-  --text-muted: rgba(255, 255, 255, 0.55);
-  --bg-subtle: #023059;
-  --bg-surface-hover: #023059;
+  --text-muted: rgba(255, 255, 255, 0.56);
+  --bg-subtle: #132340;
+  --bg-surface-hover: #1A2F54;
   --border-subtle: rgba(255, 255, 255, 0.14);
 }
 
-[data-theme="geek"][data-scheme="dark"] header.no-print {
-  background-color: #0B162A;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+[data-theme="geek"] header.no-print {
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
-/* ── 1b. Geek Accounting Emerald ────────────────────────────────────── */
+/* ── 1b. Emerald Classic ────────────────────────────────────────────── */
 [data-theme="accountgo"][data-scheme="dark"] {
   --bg-canvas: #080b12;
   --bg-surface: #0f172a;
@@ -173,7 +175,7 @@
   color-scheme: light;
 }
 
-/* ── 2. Tokyo Night Theme (Modeled after accountgo.dev) ──────── */
+/* ── 2. Tokyo Night Theme ─────────────────────────────────────── */
 [data-theme="tokyo-night"][data-scheme="dark"] {
   --bg-canvas: #13141c;
   --bg-surface: #1a1b26;
@@ -492,14 +494,15 @@ html, body {
     transform: scale(0.98);
   }
 
-  /* Border-Less Card Surface: Pure tonal depth, no dividing stroke */
+  /* Elevated Card Surface: Crisp hairline edge with soft ambient depth */
   .card-surface {
     background-color: var(--bg-surface);
     backdrop-filter: blur(16px);
-    border: none;
+    border: 1px solid var(--border-subtle);
     border-radius: 1rem;
     padding: 1rem;
-    box-shadow: 0 4px 20px -2px var(--shadow-ambient);
+    box-shadow: 0 4px 24px -4px var(--shadow-ambient);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
   }
   @media (min-width: 640px) {
     .card-surface {

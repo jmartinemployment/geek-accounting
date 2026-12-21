@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
+import { BRAND } from './branding';
 
 export type CaptureAiMappingUnavailableReason = 'not_offered' | 'plan' | 'turned_off_by_support' | 'cap_not_set';
 
@@ -17,7 +18,7 @@ export interface CaptureAiMappingSettings {
   canManage: boolean;
 }
 
-export const AI_DISCLOSURE_URL = 'https://www.accountgo.dev/legal/ai-disclosure/';
+export const AI_DISCLOSURE_URL = BRAND.aiDisclosureUrl;
 export const AI_MAPPING_CONSENT_TEXT = 'Text from your scanned documents is sent to Geek Accounting Assistant to improve field reading.';
 
 /**

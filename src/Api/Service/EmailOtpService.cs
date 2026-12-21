@@ -153,8 +153,8 @@ namespace Api.Service
                 Subject = emailSubject,
                 Html = emailBody,
                 FromName = MailFromName(),
-                FromEmail = _configuration["AUTH_EMAIL_FROM"] ?? _configuration["Email:AuthFrom"] ?? "auth@accountgo.dev",
-                ReplyTo = _configuration["SUPPORT_EMAIL"] ?? _configuration["Email:SupportAddress"] ?? "support@accountgo.dev"
+                FromEmail = _configuration["AUTH_EMAIL_FROM"] ?? _configuration["Email:AuthFrom"] ?? "auth@geekatyourspot.com",
+                ReplyTo = _configuration["SUPPORT_EMAIL"] ?? _configuration["Email:SupportAddress"] ?? "support@geekatyourspot.com"
             };
 
             try
@@ -222,8 +222,8 @@ namespace Api.Service
                 Subject = emailSubject,
                 Html = emailBody,
                 FromName = MailFromName(),
-                FromEmail = _configuration["SECURITY_EMAIL_FROM"] ?? _configuration["Email:SecurityFrom"] ?? "security@accountgo.dev",
-                ReplyTo = _configuration["SUPPORT_EMAIL"] ?? _configuration["Email:SupportAddress"] ?? "support@accountgo.dev"
+                FromEmail = _configuration["SECURITY_EMAIL_FROM"] ?? _configuration["Email:SecurityFrom"] ?? "security@geekatyourspot.com",
+                ReplyTo = _configuration["SUPPORT_EMAIL"] ?? _configuration["Email:SupportAddress"] ?? "support@geekatyourspot.com"
             };
 
             try

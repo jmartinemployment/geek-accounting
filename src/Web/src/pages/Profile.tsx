@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
+import { BRAND } from '../lib/branding';
 import {
   User,
   Shield,
@@ -1729,7 +1730,7 @@ export const Profile: React.FC = () => {
                   const url = URL.createObjectURL(blob);
                   const a = document.createElement('a');
                   a.href = url;
-                  a.download = 'accountgo-recovery-codes.txt';
+                  a.download = `${BRAND.filePrefix}-recovery-codes.txt`;
                   a.click();
                   URL.revokeObjectURL(url);
                 }}

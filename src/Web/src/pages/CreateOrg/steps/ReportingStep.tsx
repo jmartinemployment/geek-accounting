@@ -13,10 +13,10 @@ import {
 import { ChoiceCards, type ChoiceOption } from './ui';
 
 const FRAMEWORKS: ChoiceOption<ReportingFramework>[] = [
-  { value: 'IfrsForSmes', title: 'IFRS for SMEs', description: 'Simplified IFRS for private companies outside the US.', badge: 'Recommended for most' },
-  { value: 'UsGaapPrivate', title: 'US GAAP (private)', description: 'For US private companies reporting under FASB ASC.', badge: 'Recommended for US' },
-  { value: 'Ifrs', title: 'Full IFRS', description: 'For groups or lenders that require full IFRS statements.' },
-  { value: 'CashBasis', title: 'Cash basis', description: 'Record income and expenses when cash moves. Not GAAP or IFRS.' },
+  { value: 'UsGaapPrivate', title: 'US GAAP (private)', description: 'Standard accounting rules for US businesses. If you are unsure, pick this.', badge: 'Recommended for US' },
+  { value: 'CashBasis', title: 'Cash basis', description: 'Simplest option: record income when paid and expenses when spent.' },
+  { value: 'IfrsForSmes', title: 'IFRS for SMEs', description: 'Simplified international rules used by private companies outside the US.' },
+  { value: 'Ifrs', title: 'Full IFRS', description: 'International rules required by some corporate groups or lenders.' },
 ];
 
 const INVENTORY_LABELS: Record<InventoryCostingMethod, ChoiceOption<InventoryCostingMethod>> = {

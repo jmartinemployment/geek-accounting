@@ -194,17 +194,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <WorkspaceBrandMark
             logoUrl={currentOrg.whitelabel?.logoUrl}
             brandName={currentOrg.whitelabel?.brandName || 'Geek Accounting'}
-            className="h-8 w-auto max-w-[10rem] object-contain shrink-0 group-hover:scale-105 transition-transform"
+            className={`${isCollapsed && !isMobile ? 'h-6 max-w-[3.5rem]' : 'h-7 max-w-[8.5rem]'} w-auto object-contain shrink-0 transition-transform group-hover:scale-[1.03]`}
           />
-          {(!isCollapsed || isMobile) && (
-            <span className="font-bold text-base tracking-tight text-[var(--text-main)] truncate">
-              {currentOrg.whitelabel?.brandName ? (
-                currentOrg.whitelabel.brandName
-              ) : (
-                <>
-                  Geek <span className="text-[var(--brand-primary)]">Accounting</span>
-                </>
-              )}
+          {(!isCollapsed || isMobile) && currentOrg.whitelabel?.brandName && (
+            <span className="font-semibold text-sm tracking-tight text-[var(--text-main)] truncate">
+              {currentOrg.whitelabel.brandName}
+            </span>
+          )}
+          {(!isCollapsed || isMobile) && !currentOrg.whitelabel?.brandName && !currentOrg.whitelabel?.logoUrl && (
+            <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--brand-subtle)] text-[var(--brand-primary)] shrink-0">
+              Accounting
             </span>
           )}
         </Link>

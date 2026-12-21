@@ -35,7 +35,7 @@ namespace Api.Service
             Title = _report.Heading + " — " + _report.Title,
             Author = _report.Heading,
             Subject = _report.Title + " — " + _report.PeriodLabel,
-            Creator = "AccountGo",
+            Creator = "Geek Accounting",
         };
 
         public DocumentSettings GetSettings() => DocumentSettings.Default;

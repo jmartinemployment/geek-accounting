@@ -47,15 +47,19 @@ namespace Api.Service
             var safeReplyTo = ValidEmail(inviterEmail)
                 ?? _configuration["SUPPORT_EMAIL"]
                 ?? _configuration["Email:SupportAddress"]
-                ?? "support@accountgo.dev";
+                ?? "support@geekatyourspot.com";
+
+            var brandName = _configuration["RESEND_FROM_NAME"]
+                ?? _configuration["Email:FromName"]
+                ?? "Geek Accounting";
 
             var message = new EmailMessage
             {
                 To = invitation.Email,
-                Subject = $"{inviter} invited you to {company.Name} on AccountGo",
-                Html = BuildHtml(inviter, company.Name, invitation.Role.ToString(), link),
-                FromName = $"{inviter} via AccountGo",
-                FromEmail = _configuration["INVITES_EMAIL_FROM"] ?? _configuration["Email:InvitesFrom"] ?? "invites@accountgo.dev",
+                Subject = $"{inviter} invited you to {company.Name} on {brandName}",
+                Html = BuildHtml(inviter, company.Name, invitation.Role.ToString(), link, brandName),
+                FromName = $"{inviter} via {brandName}",
+                FromEmail = _configuration["INVITES_EMAIL_FROM"] ?? _configuration["Email:InvitesFrom"] ?? "invites@geekatyourspot.com",
                 ReplyTo = safeReplyTo
             };
 
@@ -70,22 +74,23 @@ namespace Api.Service
                 : null;
         }
 
-        /// <summary>Same card layout as the OTP emails: AccountGo header, body, centered action, expiry note.</summary>
-        public static string BuildHtml(string inviter, string workspaceName, string role, string acceptUrl)
+        /// <summary>Same card layout as the OTP emails: brand header, body, centered action, expiry note.</summary>
+        public static string BuildHtml(string inviter, string workspaceName, string role, string acceptUrl, string brandName = "Geek Accounting")
         {
             var safeInviter = WebUtility.HtmlEncode(inviter);
             var safeWorkspace = WebUtility.HtmlEncode(workspaceName);
             var safeRole = WebUtility.HtmlEncode(role);
             var safeUrl = WebUtility.HtmlEncode(acceptUrl);
+            var safeBrand = WebUtility.HtmlEncode(brandName);
 
             return $@"
 <div style=""font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #ffffff;"">
   <div style=""text-align: center; margin-bottom: 24px;"">
-    <h2 style=""color: #0f172a; margin: 0; font-size: 24px; font-weight: 700;"">AccountGo&trade;</h2>
+    <h2 style=""color: #0f172a; margin: 0; font-size: 24px; font-weight: 700;"">{safeBrand}</h2>
     <p style=""color: #64748b; font-size: 14px; margin-top: 4px;"">Workspace invitation</p>
   </div>
   <p style=""color: #334155; font-size: 15px; line-height: 1.5;"">Hello,</p>
-  <p style=""color: #334155; font-size: 15px; line-height: 1.5;""><strong>{safeInviter}</strong> invited you to <strong>{safeWorkspace}</strong> on AccountGo.</p>
+  <p style=""color: #334155; font-size: 15px; line-height: 1.5;""><strong>{safeInviter}</strong> invited you to <strong>{safeWorkspace}</strong> on {safeBrand}.</p>
   <p style=""color: #334155; font-size: 15px; line-height: 1.5;"">Workspace role: <strong>{safeRole}</strong></p>
   <div style=""text-align: center; margin: 32px 0;"">
     <a href=""{safeUrl}"" style=""display: inline-block; font-size: 15px; font-weight: 700; color: #ffffff; background-color: #1e3a8a; padding: 12px 28px; border-radius: 8px; text-decoration: none;"">Accept invitation</a>

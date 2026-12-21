@@ -131,7 +131,7 @@ export const UserProfileSection: React.FC<UserProfileSectionProps> = ({
                 {user.name || 'Admin User'}
               </div>
               <div className="text-[11px] text-[var(--text-muted)] truncate leading-tight mt-0.5">
-                {user.email || 'admin@accountgo.ph'}
+                {user.email || ''}
               </div>
             </div>
             <ChevronsUpDown className="w-4 h-4 text-[var(--text-muted)] flex-shrink-0" />

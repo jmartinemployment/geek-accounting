@@ -78,7 +78,7 @@ export const defaultState = (today: Date = new Date(), prefill: { name?: string;
     booksStartDate: isoDate(today),
     fiscalYearPattern: 'Calendar',
     fiscalYearStartMonth: null,
-    reportingFramework: 'IfrsForSmes',
+    reportingFramework: 'UsGaapPrivate',
     taxRegime: 'None',
     industryTemplate: 'Services',
     inventoryCostingMethod: 'None',

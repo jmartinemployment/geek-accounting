@@ -1154,8 +1154,8 @@ namespace Api.Controllers
                 Html = content.Html,
                 Text = content.Text,
                 FromName = sellerName,
-                FromEmail = _configuration["BILLING_EMAIL_FROM"] ?? _configuration["RESEND_EMAIL_FROM"] ?? _configuration["Email:BillingFrom"] ?? "billing@accountgo.dev",
-                ReplyTo = replyTo ?? _configuration["SUPPORT_EMAIL"] ?? _configuration["Email:SupportAddress"] ?? "support@accountgo.dev",
+                FromEmail = _configuration["BILLING_EMAIL_FROM"] ?? _configuration["RESEND_EMAIL_FROM"] ?? _configuration["Email:BillingFrom"] ?? "billing@geekatyourspot.com",
+                ReplyTo = replyTo ?? _configuration["SUPPORT_EMAIL"] ?? _configuration["Email:SupportAddress"] ?? "support@geekatyourspot.com",
             };
             if (attachPdf)
             {

@@ -369,7 +369,7 @@ export const Dashboard: React.FC = () => {
 
       {/* KPI grid — product-shaped */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-md hover:shadow-xl transition-all">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-sm hover:shadow-lg transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-[var(--text-muted)]">
               {personal ? 'Earned income' : soleProprietor ? 'Money in' : invoicingSurface ? 'Invoiced (YTD)' : 'Operating Sales (YTD)'}
@@ -378,7 +378,7 @@ export const Dashboard: React.FC = () => {
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight">
+          <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight tabular-nums">
             {loading ? (
               <span className="inline-block w-28 h-7 bg-[var(--bg-subtle)] rounded animate-pulse" />
             ) : (
@@ -418,7 +418,7 @@ export const Dashboard: React.FC = () => {
           )}
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-md hover:shadow-xl transition-all">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-sm hover:shadow-lg transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-[var(--text-muted)]">
               {personal ? 'Owed to you' : soleProprietor ? 'Money out' : 'Receivables (A/R)'}
@@ -427,7 +427,7 @@ export const Dashboard: React.FC = () => {
               <Receipt className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight">
+          <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight tabular-nums">
             {loading ? (
               <span className="inline-block w-28 h-7 bg-[var(--bg-subtle)] rounded animate-pulse" />
             ) : (
@@ -444,14 +444,14 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {invoicingSurface ? (
-          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-md hover:shadow-xl transition-all">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-sm hover:shadow-lg transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-[var(--text-muted)]">Overdue to collect</span>
               <div className="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center shadow-sm">
                 <AlertTriangle className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight">
+            <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight tabular-nums">
               {loading ? (
                 <span className="inline-block w-28 h-7 bg-[var(--bg-subtle)] rounded animate-pulse" />
               ) : (
@@ -467,14 +467,14 @@ export const Dashboard: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-md hover:shadow-xl transition-all">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-sm hover:shadow-lg transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-[var(--text-muted)]">{soleProprietor ? 'Taken for personal use' : 'Cash & Bank Balances'}</span>
               <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shadow-sm">
                 <Wallet className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight">
+            <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight tabular-nums">
               {loading ? (
                 <span className="inline-block w-28 h-7 bg-[var(--bg-subtle)] rounded animate-pulse" />
               ) : (
@@ -498,7 +498,7 @@ export const Dashboard: React.FC = () => {
         )}
 
         {invoicingSurface ? (
-          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-md hover:shadow-xl transition-all">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-sm hover:shadow-lg transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-[var(--text-muted)]">
                 {personal ? 'You owe' : 'Bills to pay (A/P)'}
@@ -507,7 +507,7 @@ export const Dashboard: React.FC = () => {
                 <ShoppingCart className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight">
+            <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight tabular-nums">
               {loading ? (
                 <span className="inline-block w-28 h-7 bg-[var(--bg-subtle)] rounded animate-pulse" />
               ) : (
@@ -523,7 +523,7 @@ export const Dashboard: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-md hover:shadow-xl transition-all">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-sm hover:shadow-lg transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-[var(--text-muted)]">
                 {personal ? 'Net worth (book value)' : soleProprietor && (kpis?.earnedIncomeYtd ?? 0) > 0 ? 'Work profit' : 'Total Assets'}
@@ -532,7 +532,7 @@ export const Dashboard: React.FC = () => {
                 <BookOpen className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight">
+            <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight tabular-nums">
               {loading ? (
                 <span className="inline-block w-28 h-7 bg-[var(--bg-subtle)] rounded animate-pulse" />
               ) : personal ? (

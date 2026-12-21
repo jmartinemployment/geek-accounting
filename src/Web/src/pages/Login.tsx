@@ -12,11 +12,12 @@ import { MfaEnrollWizard } from '../components/mfa/MfaEnrollWizard';
 import { TurnstileWidget, TurnstileWidgetHandle } from '../components/TurnstileWidget';
 import { MfaRequiredResponse, MfaEnrollmentRequiredResponse, OrganizationDto } from '../types/auth';
 import { rememberSignupPlan } from '../lib/signupPlanIntent';
+import { BRAND } from '../lib/branding';
 import { Loader2 } from 'lucide-react';
 import './login-geek.css';
 
-const PRIVACY_POLICY_URL = 'https://www.accountgo.dev/legal/privacy-policy/';
-const TERMS_OF_USE_URL = 'https://www.accountgo.dev/legal/terms-of-use/';
+const PRIVACY_POLICY_URL = BRAND.privacyPolicyUrl;
+const TERMS_OF_USE_URL = BRAND.termsOfUseUrl;
 
 /** What a ?geek_error= code from /api/auth/geek/callback means to the person. */
 function geekErrorMessage(code: string): string {
@@ -116,14 +117,44 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
   // Sign in with Geek @ Your Spot (GeekOAuth). The server answers whether it is configured; the button is a plain link
   // to /api/auth/geek/start, and a failed attempt comes back here with ?geek_error=.
   const [geekEnabled, setGeekEnabled] = useState<boolean>(false);
+  const [demoEnabled, setDemoEnabled] = useState<boolean>(false);
+  const [isStartingDemo, setIsStartingDemo] = useState<boolean>(false);
+  const [showEmailFallback, setShowEmailFallback] = useState<boolean>(false);
   useEffect(() => {
     let cancelled = false;
     fetch('/api/auth/geek/status', { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : { enabled: false }))
       .then((data: { enabled?: boolean }) => { if (!cancelled) setGeekEnabled(data.enabled === true); })
       .catch(() => { if (!cancelled) setGeekEnabled(false); });
+    fetch('/api/auth/demo/status', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : { enabled: false }))
+      .then((data: { enabled?: boolean }) => { if (!cancelled) setDemoEnabled(data.enabled === true); })
+      .catch(() => { if (!cancelled) setDemoEnabled(false); });
     return () => { cancelled = true; };
   }, []);
+
+  const handleDemoSignIn = async () => {
+    setErrorMessage(null);
+    setErrorAction(null);
+    setIsStartingDemo(true);
+    verificationOwnsNavigation.current = true;
+    try {
+      const res = await fetch('/api/auth/demo', { method: 'POST', credentials: 'include' });
+      const data = await readApiJson(res);
+      if (!res.ok) {
+        verificationOwnsNavigation.current = false;
+        setErrorMessage(data?.detail || data?.title || 'The live demo is unavailable right now.');
+        return;
+      }
+      completeSession(data);
+      await handlePostAuthSuccess(undefined, data.organizations);
+    } catch {
+      verificationOwnsNavigation.current = false;
+      setErrorMessage('The live demo is unavailable right now.');
+    } finally {
+      setIsStartingDemo(false);
+    }
+  };
   // Coming back to where the person was headed (for example a connection approval) after GeekOAuth.
   const geekStartHref = (() => {
     const from = (location.state as any)?.from;
@@ -132,7 +163,10 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
   })();
   useEffect(() => {
     const code = new URLSearchParams(location.search).get('geek_error');
-    if (code) setErrorMessage(geekErrorMessage(code));
+    if (code) {
+      setErrorMessage(geekErrorMessage(code));
+      if (code === 'second_step_required') setShowEmailFallback(true);
+    }
   }, [location.search]);
 
   const handleGoogleError = (code?: string, errEmail?: string) => {
@@ -189,7 +223,7 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
         setErrorMessage("This account can't sign in. Contact support.");
         setErrorAction(
           <a
-            href="mailto:support@accountgo.dev"
+            href={`mailto:${BRAND.supportEmail}`}
             className="underline font-semibold ml-1.5"
           >
             Contact support
@@ -600,7 +634,11 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
               </p>
             )}
             {mode === 'signin' ? (
-              <p className="ag-auth-hint">We will email you a verification code.</p>
+              <p className="ag-auth-hint">
+                {geekEnabled && !showEmailFallback
+                  ? 'Continue with your Geek @ Your Spot account.'
+                  : 'We will email you a verification code.'}
+              </p>
             ) : (
               <p className="ag-auth-hint">Create your account. We will email you a verification code.</p>
             )}
@@ -615,10 +653,41 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
             {mode === 'signin' && geekEnabled && (
               <div className="ag-auth-geek">
                 <a href={geekStartHref} className="ag-auth-geek-button">Sign in with Geek @ Your Spot</a>
+                {demoEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleDemoSignIn}
+                    disabled={isStartingDemo}
+                    className="ag-auth-demo-button"
+                  >
+                    {isStartingDemo ? 'Opening demo…' : 'Explore live demo'}
+                  </button>
+                )}
+                {!showEmailFallback && (
+                  <p className="ag-auth-footer">
+                    <button type="button" onClick={() => setShowEmailFallback(true)}>Use email code instead</button>
+                    {' · '}
+                    <button type="button" onClick={() => switchMode('signup')}>Create account</button>
+                  </p>
+                )}
               </div>
             )}
 
-            {mode === 'signin' && googleConfig?.enabled && googleConfig.clientId && (
+            {mode === 'signin' && !geekEnabled && demoEnabled && (
+              <div className="ag-auth-geek">
+                <button
+                  type="button"
+                  onClick={handleDemoSignIn}
+                  disabled={isStartingDemo}
+                  className="ag-auth-demo-button"
+                >
+                  {isStartingDemo ? 'Opening demo…' : 'Explore live demo'}
+                </button>
+                <p className="ag-auth-demo-note">Read-only sample company. No account needed.</p>
+              </div>
+            )}
+
+            {mode === 'signin' && (!geekEnabled || showEmailFallback) && googleConfig?.enabled && googleConfig.clientId && (
               <div className="ag-auth-google">
               <GoogleSignInButton
                 clientId={googleConfig.clientId}
@@ -684,11 +753,11 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
               </div>
             )}
 
-            {mode === 'signin' && googleConfig?.enabled && (
+            {mode === 'signin' && (!geekEnabled || showEmailFallback) && googleConfig?.enabled && (
               <div className="ag-auth-divider" aria-hidden="true">or</div>
             )}
 
-            {mode === 'signin' && (
+            {mode === 'signin' && (!geekEnabled || showEmailFallback) && (
               <form onSubmit={handleSendCode}>
                 <div className="ag-auth-field">
                   <label htmlFor="email-input">Email</label>
@@ -783,8 +852,15 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
           <div onPaste={handlePaste}>
             <h1 className="ag-auth-title">{mode === 'signup' ? 'Confirm your email' : 'Check your email'}</h1>
             <p className="ag-auth-hint">
-              We sent a 6-digit code to <strong>{email}</strong>.{' '}
-              {mode === 'signup' ? 'Enter it below to create your account.' : 'Enter it below to sign in.'}
+              {mode === 'signup' ? (
+                <>
+                  We sent a 6-digit code to <strong>{email}</strong>. Enter it below to create your account.
+                </>
+              ) : (
+                <>
+                  If an account exists for <strong>{email}</strong>, we sent a 6-digit code. Enter it below to sign in.
+                </>
+              )}
             </p>
             {errorMessage && (
               <div className="ag-auth-error" role="alert" aria-live="assertive">{errorMessage}</div>

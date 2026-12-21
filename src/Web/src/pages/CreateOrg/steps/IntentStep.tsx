@@ -54,6 +54,23 @@ export const IntentStep: React.FC<{
     );
   }
 
+  if (built.length === 1 && built[0].value === 'community') {
+    const only = built[0];
+    return (
+      <div className="p-4 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-[var(--text-main)]">{only.title}</h3>
+          <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--brand-subtle)] text-[var(--brand-primary)]">
+            Included
+          </span>
+        </div>
+        <p className="text-xs text-[var(--text-secondary)]">
+          {only.description || 'All core accounting features are included in this workspace. No checkout is required.'}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {freeSlot.used && (

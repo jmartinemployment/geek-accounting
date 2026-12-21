@@ -8,7 +8,7 @@ import {
   Palette,
   Sparkles,
 } from 'lucide-react';
-import { THEMES, SCHEMES, ThemeId, SchemeId } from '../themes';
+import { THEMES, SCHEMES, DEFAULT_THEME, ThemeId, SchemeId } from '../themes';
 import { useTheme } from '../themes/ThemeContext';
 import { ModalShell } from './ModalShell';
 
@@ -137,8 +137,8 @@ export const AppearanceModal: React.FC<AppearanceModalProps> = ({
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5">
                         <span>{t.label}</span>
-                        {t.id === 'accountgo' && (
-                          <span className="text-[8px] font-mono uppercase px-1.5 py-0.2 rounded-full bg-[var(--brand-primary)] text-[var(--brand-text)] font-semibold">
+                        {t.id === DEFAULT_THEME && (
+                          <span className="text-[8px] font-mono uppercase px-1.5 py-0.5 rounded-full bg-[var(--brand-primary)] text-[var(--brand-text)] font-semibold">
                             Default
                           </span>
                         )}
@@ -164,7 +164,7 @@ export const AppearanceModal: React.FC<AppearanceModalProps> = ({
         <div className="p-4 rounded-2xl bg-[var(--bg-subtle)] space-y-3">
           <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
             <Sparkles className="w-4 h-4 text-[var(--brand-primary)]" />
-            <span>Live Whitelabel Rendering Preview</span>
+            <span>Live Theme Preview</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">

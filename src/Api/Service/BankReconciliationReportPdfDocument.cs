@@ -35,7 +35,7 @@ namespace Api.Service
             Title = $"Bank reconciliation — {_report.BankName} — {_report.StatementEndDate:yyyy-MM-dd}",
             Author = _report.CompanyName,
             Subject = "Bank reconciliation report",
-            Creator = "AccountGo",
+            Creator = "Geek Accounting",
         };
 
         public DocumentSettings GetSettings() => DocumentSettings.Default;

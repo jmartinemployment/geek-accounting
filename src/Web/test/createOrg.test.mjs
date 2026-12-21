@@ -31,7 +31,7 @@ test('defaults match the legacy API defaults and leave About unanswered', () => 
   assert.equal(state.workspacePurpose, '');
   assert.equal(state.collaborationIntent, '');
   assert.equal(state.booksStartDate, '2026-10-24');
-  assert.equal(state.reportingFramework, 'IfrsForSmes');
+  assert.equal(state.reportingFramework, 'UsGaapPrivate');
   assert.equal(state.taxRegime, 'None');
   assert.equal(slugify('Apex & Co. / Logistics!'), 'apex-co-logistics');
   assert.equal(firstIncompleteStepIndex(state, today), 0);

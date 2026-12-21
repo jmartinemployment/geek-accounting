@@ -38,7 +38,7 @@ export const SelectOrg: React.FC = () => {
   const userName = authUser
     ? [authUser.firstName, authUser.lastName].filter(Boolean).join(' ') || authUser.email.split('@')[0]
     : 'Admin User';
-  const userEmail = authUser?.email || 'admin@accountgo.ph';
+  const userEmail = authUser?.email || '';
   const userInitial = userName.charAt(0).toUpperCase();
 
   // Load organizations from live database
@@ -149,15 +149,13 @@ export const SelectOrg: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-main)] flex flex-col justify-between selection:bg-[var(--brand-subtle)] selection:text-[var(--brand-primary)] transition-colors duration-200">
-      {/* Top Navigation Bar (Border-Less) */}
-      <header className="h-16 px-4 sm:px-6 bg-[var(--bg-header)] backdrop-blur-md flex items-center justify-between safe-top">
-        <div className="flex items-center gap-3">
-          <GeekLogo className="h-8 w-auto shrink-0" />
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-base tracking-tight text-[var(--text-main)]">
-              Geek <span className="text-[var(--brand-primary)]">Accounting</span>
-            </span>
-          </div>
+      {/* Top Navigation Bar */}
+      <header className="h-16 px-4 sm:px-6 bg-[var(--bg-header)] border-b border-[var(--border-subtle)] backdrop-blur-xl flex items-center justify-between safe-top">
+        <div className="flex items-center gap-2.5">
+          <GeekLogo className="h-7 w-auto shrink-0" />
+          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--brand-subtle)] text-[var(--brand-primary)]">
+            Accounting
+          </span>
         </div>
 
         <div className="flex items-center gap-3">
@@ -207,7 +205,7 @@ export const SelectOrg: React.FC = () => {
           </p>
         )}
 
-        <section aria-labelledby="pending-invitations-title" className="max-w-4xl w-full mx-auto mb-6 p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)]">
+        <section aria-labelledby="pending-invitations-title" className="max-w-4xl w-full mx-auto mb-6 p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm">
           <h2 id="pending-invitations-title" className="text-lg font-bold mb-3">Pending invitations</h2>
           {isLoadingInvitations ? (
             <p role="status" className="text-sm text-[var(--text-muted)]">Loading invitations...</p>

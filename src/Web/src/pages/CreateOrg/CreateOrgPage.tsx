@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Layers, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
+import { GeekLogo } from '../../components/GeekLogo';
 import { useCreateOrgWizard } from './hooks/useCreateOrgWizard';
 import { PersonalBooksDialog } from '../../components/PersonalBooksDialog';
 import { clearDraft } from './lib/draft';
@@ -61,11 +62,11 @@ export const CreateOrgPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] flex flex-col">
-      <header className="px-4 sm:px-6 py-4 flex items-center gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-[var(--brand-subtle)] text-[var(--brand-primary)] flex items-center justify-center">
-          <Layers className="w-5 h-5" aria-hidden="true" />
-        </div>
-        <span className="font-bold text-[var(--text-main)] text-sm">New workspace</span>
+      <header className="h-16 px-4 sm:px-6 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-xl flex items-center gap-2.5">
+        <GeekLogo className="h-7 w-auto shrink-0" />
+        <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--brand-subtle)] text-[var(--brand-primary)]">
+          Setup
+        </span>
         <button
           type="button"
           onClick={() => navigate('/select-org')}
@@ -76,8 +77,8 @@ export const CreateOrgPage: React.FC = () => {
         </button>
       </header>
 
-      <main className="flex-1 flex items-start sm:items-center justify-center px-4 pb-8">
-        <div className="w-full max-w-2xl bg-[var(--bg-surface)] rounded-2xl p-5 sm:p-7 shadow-2xl shadow-black/40">
+      <main className="flex-1 flex items-start sm:items-center justify-center px-4 py-8">
+        <div className="w-full max-w-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/40">
           <div
             role="progressbar"
             aria-valuemin={1}

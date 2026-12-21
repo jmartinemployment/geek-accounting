@@ -57,7 +57,7 @@ const COLOR_CSS_VARS: readonly [keyof ThemeColors, string][] = [
 
 const GEEK_SANS = "'Figtree', ui-sans-serif, system-ui, sans-serif";
 const GEEK_DISPLAY = "'Sora', ui-sans-serif, system-ui, sans-serif";
-const ACCOUNTGO_SANS = "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif";
+const ALT_SANS = "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif";
 
 export function applyThemeCssVars(root: HTMLElement, colors: ThemeColors): void {
   for (const [key, name] of COLOR_CSS_VARS) {
@@ -71,8 +71,8 @@ export function applyThemeFonts(root: HTMLElement, themeId: string): void {
     root.style.setProperty('--font-display', GEEK_DISPLAY);
     return;
   }
-  root.style.setProperty('--font-sans', ACCOUNTGO_SANS);
-  root.style.setProperty('--font-display', ACCOUNTGO_SANS);
+  root.style.setProperty('--font-sans', ALT_SANS);
+  root.style.setProperty('--font-display', ALT_SANS);
 }
 
 export const THEMES: readonly ThemeDefinition[] = [
@@ -80,48 +80,48 @@ export const THEMES: readonly ThemeDefinition[] = [
     id: 'geek',
     label: 'Geek @ Your Spot',
     shortLabel: 'Geek',
-    description: 'Navy #0B162A chrome, brand-blue #023059 surfaces, orange accent',
-    previewColor: '#023059',
+    description: 'Official Navy #0B162A canvas, Panel #132340 surfaces, Orange #C83803 accent',
+    previewColor: '#C83803',
     colors: {
       dark: {
         bgCanvas: '#0B162A',
-        bgSurface: '#023059',
-        bgSurfaceHover: '#024059',
-        bgSubtle: '#0B162A',
+        bgSurface: '#132340',
+        bgSurfaceHover: '#1A2F54',
+        bgSubtle: '#08101F',
         bgSidebar: '#0B162A',
         bgHeader: '#0B162A',
-        textMain: '#ffffff',
+        textMain: '#FFFFFF',
         textSecondary: 'rgba(255, 255, 255, 0.72)',
-        textMuted: 'rgba(255, 255, 255, 0.55)',
+        textMuted: 'rgba(255, 255, 255, 0.56)',
         brandPrimary: '#C83803',
         brandHover: '#8C4E2A',
-        brandText: '#ffffff',
+        brandText: '#FFFFFF',
         brandSubtle: 'rgba(200, 56, 3, 0.16)',
         brandRing: 'rgba(200, 56, 3, 0.40)',
-        accent: '#C83803',
+        accent: '#025E73',
       },
       light: {
-        bgCanvas: '#ffffff',
-        bgSurface: '#ffffff',
-        bgSurfaceHover: '#f4f6f8',
-        bgSubtle: '#f4f6f8',
+        bgCanvas: '#F4F6F9',
+        bgSurface: '#FFFFFF',
+        bgSurfaceHover: '#EEF2F6',
+        bgSubtle: '#EEF2F6',
         bgSidebar: '#0B162A',
-        bgHeader: '#ffffff',
+        bgHeader: '#FFFFFF',
         textMain: '#0B162A',
-        textSecondary: '#023059',
-        textMuted: '#025E73',
+        textSecondary: '#334155',
+        textMuted: '#5B6578',
         brandPrimary: '#C83803',
         brandHover: '#8C4E2A',
-        brandText: '#ffffff',
+        brandText: '#FFFFFF',
         brandSubtle: 'rgba(200, 56, 3, 0.10)',
-        brandRing: 'rgba(200, 56, 3, 0.25)',
-        accent: '#023059',
+        brandRing: 'rgba(200, 56, 3, 0.28)',
+        accent: '#025E73',
       },
     },
   },
   {
     id: 'accountgo',
-    label: 'Geek Accounting Emerald',
+    label: 'Emerald Classic',
     description: 'Clean mint emerald brand on deep obsidian or crisp snow',
     previewColor: '#10b981',
     colors: {

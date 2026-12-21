@@ -52,18 +52,18 @@ namespace Api.Service
             var fromEmail = message.FromEmail
                             ?? _configuration["RESEND_EMAIL_FROM"]
                             ?? _configuration["Email:FromAddress"]
-                            ?? "billing@accountgo.dev";
+                            ?? "billing@geekatyourspot.com";
 
             var fromName = SafeDisplayName(message.FromName)
                            ?? (string.IsNullOrWhiteSpace(message.FromEmail)
-                                ? (_configuration["RESEND_FROM_NAME"] ?? _configuration["Email:FromName"] ?? "AccountGo")
+                                ? (_configuration["RESEND_FROM_NAME"] ?? _configuration["Email:FromName"] ?? "Geek Accounting")
                                 : null);
 
             var formattedFrom = string.IsNullOrWhiteSpace(fromName) ? fromEmail : $"{fromName} <{fromEmail}>";
 
             var defaultReplyTo = _configuration["SUPPORT_EMAIL"]
                                  ?? _configuration["Email:SupportAddress"]
-                                 ?? "support@accountgo.dev";
+                                 ?? "support@geekatyourspot.com";
             if (string.IsNullOrWhiteSpace(message.ReplyTo) && !string.IsNullOrWhiteSpace(defaultReplyTo))
             {
                 message.ReplyTo = defaultReplyTo;

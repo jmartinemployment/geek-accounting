@@ -700,6 +700,37 @@ public static class AccountGoApp
         app.UseRateLimiter();
 
         app.UseAuthentication();
+
+        // Defense-in-depth: read-only demo sessions cannot mutate anything outside session lifecycle.
+        app.Use(async (context, next) =>
+        {
+            if (Api.Service.DemoAccount.IsDemoSession(context.User)
+                && (HttpMethods.IsPost(context.Request.Method)
+                    || HttpMethods.IsPut(context.Request.Method)
+                    || HttpMethods.IsPatch(context.Request.Method)
+                    || HttpMethods.IsDelete(context.Request.Method)))
+            {
+                var path = context.Request.Path.Value ?? string.Empty;
+                var allowed = path.Equals("/api/auth/refresh", StringComparison.OrdinalIgnoreCase)
+                    || path.Equals("/api/auth/logout", StringComparison.OrdinalIgnoreCase)
+                    || path.Equals("/api/auth/demo", StringComparison.OrdinalIgnoreCase);
+                if (!allowed)
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    context.Response.ContentType = "application/problem+json";
+                    await context.Response.WriteAsJsonAsync(new
+                    {
+                        title = "Read-only demo",
+                        detail = "This action is disabled in the read-only demo workspace.",
+                        status = StatusCodes.Status403Forbidden,
+                        code = "demo_read_only"
+                    });
+                    return;
+                }
+            }
+            await next();
+        });
+
         app.UseMiddleware<Api.Middleware.GeekCaterAccessMiddleware>();
         app.UseMiddleware<Api.Middleware.TenantResolutionMiddleware>();
         app.UseMiddleware<Api.Middleware.EntitlementsVersionMiddleware>();
@@ -1089,7 +1120,7 @@ public static class AccountGoApp
         }
 
         EnsureSecurityDefaultsAndAdminUsers(services, logger);
-        EnsureDemoMemberships(apiDbContext, identityDbContext, PlatformOwnerEmail(services), logger);
+        EnsureDemoMemberships(apiDbContext, identityDbContext, PlatformOwnerEmail(services), services.GetRequiredService<IConfiguration>(), logger);
 
         return new DatabaseInitResult
         {
@@ -1108,6 +1139,7 @@ public static class AccountGoApp
         ApiDbContext apiDbContext,
         ApplicationIdentityDbContext identityDbContext,
         string? platformOwnerEmail,
+        IConfiguration configuration,
         ILogger logger)
     {
         var members = new List<(string Email, Core.Domain.CompanyMemberRole Role)>
@@ -1115,6 +1147,8 @@ public static class AccountGoApp
             (Email: "support@accountgo.dev", Role: Core.Domain.CompanyMemberRole.Admin),
             (Email: "admin@accountgo.ph", Role: Core.Domain.CompanyMemberRole.Member),
         };
+        if (Api.Service.DemoAccount.IsEnabled(configuration))
+            members.Add((Email: Api.Service.DemoAccount.Email(configuration), Role: Core.Domain.CompanyMemberRole.Member));
         if (platformOwnerEmail != null)
             members.Insert(0, (Email: platformOwnerEmail, Role: Core.Domain.CompanyMemberRole.Owner));
 
@@ -1227,11 +1261,14 @@ public static class AccountGoApp
         var adminRole = secService.GetRole("SystemAdministrators") ?? secService.GetRole("Administrator");
 
         var platformOwnerEmail = PlatformOwnerEmail(services);
+        var configuration = services.GetRequiredService<IConfiguration>();
         var adminEmails = new List<(string Email, string First, string Last)>
         {
             (Email: "admin@accountgo.ph", First: "Admin", Last: "User"),
             (Email: "support@accountgo.dev", First: "AccountGo", Last: "Support")
         };
+        if (Api.Service.DemoAccount.IsEnabled(configuration))
+            adminEmails.Add((Email: Api.Service.DemoAccount.Email(configuration), First: "Demo", Last: "User"));
         if (platformOwnerEmail != null)
             adminEmails.Insert(1, (Email: platformOwnerEmail, First: "Platform", Last: "Owner"));
 

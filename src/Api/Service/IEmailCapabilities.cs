@@ -25,5 +25,5 @@ public sealed class PlatformEmailCapabilities(ITenantContext tenant) : IEmailCap
 {
     public Task<EmailCapabilities> GetAsync(string actorId, CancellationToken ct = default) =>
         Task.FromResult(new EmailCapabilities(tenant.RequireCompanyId(), false, false, false,
-            "unavailable", "Custom email is unavailable.", ApprovedSenders: System.Array.Empty<ApprovedEmailSender>()));
+            "unavailable", "Custom sending domains are not available in this edition. Invoices are sent from the platform address.", ApprovedSenders: System.Array.Empty<ApprovedEmailSender>()));
 }

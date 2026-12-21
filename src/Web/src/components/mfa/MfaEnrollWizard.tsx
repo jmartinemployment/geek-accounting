@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { AuthResponse, TotpBeginResponse, TotpConfirmResponse } from '../../types/auth';
 import { QrCodeSvg } from './QrCodeSvg';
+import { BRAND } from '../../lib/branding';
 import {
   ShieldCheck,
   Copy,
@@ -147,12 +148,12 @@ export const MfaEnrollWizard: React.FC<MfaEnrollWizardProps> = ({
   };
 
   const downloadCodes = () => {
-    const content = `ACCOUNTGO EMERGENCY RECOVERY CODES\nGenerated: ${new Date().toISOString()}\n\nKeep these codes in a safe place. Each code can be used once to access your account if you lose your authenticator device.\n\n${recoveryCodes.join('\n')}\n`;
+    const content = `${BRAND.recoveryCodesTitle}\nGenerated: ${new Date().toISOString()}\n\nKeep these codes in a safe place. Each code can be used once to access your account if you lose your authenticator device.\n\n${recoveryCodes.join('\n')}\n`;
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `accountgo-recovery-codes-${new Date().toISOString().slice(0, 10)}.txt`;
+    link.download = `${BRAND.filePrefix}-recovery-codes-${new Date().toISOString().slice(0, 10)}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

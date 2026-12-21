@@ -413,7 +413,7 @@ export const ChartOfAccounts: React.FC<{ initialChartStatus?: ChartOfAccountsSta
       const res = await authFetch('/api/Financials/ExportTemplate');
       if (res.ok) {
         const text = await res.text();
-        triggerDownload(text, 'accountgo-coa-structure-template.csv');
+        triggerDownload(text, 'geek-accounting-coa-structure-template.csv');
         return;
       }
     } catch {
@@ -440,7 +440,7 @@ export const ChartOfAccounts: React.FC<{ initialChartStatus?: ChartOfAccountsSta
       '50100,Cost of Goods Sold,50000,Expenses,FALSE,FALSE,Direct costs,Active',
       '50200,General & Administrative Expenses,50000,Expenses,FALSE,FALSE,Overhead,Active',
     ].join('\n');
-    triggerDownload(template, 'accountgo-coa-structure-template.csv');
+    triggerDownload(template, 'geek-accounting-coa-structure-template.csv');
   };
 
   const openImportWizard = (initialMode: 'append' | 'upsert' | 'replace' = 'append') => {

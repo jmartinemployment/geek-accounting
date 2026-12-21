@@ -1545,7 +1545,7 @@ namespace Api.Controllers
                 return denied!;
 
             var csv = GenerateSampleStructureTemplate();
-            return File(Encoding.UTF8.GetBytes(csv), "text/csv", "accountgo-coa-structure-template.csv");
+            return File(Encoding.UTF8.GetBytes(csv), "text/csv", "geek-accounting-coa-structure-template.csv");
         }
 
         [HttpGet]
