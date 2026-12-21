@@ -249,7 +249,7 @@ export const Dashboard: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200 text-[var(--text-main)]">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)] to-[var(--brand-subtle)] shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[var(--brand-primary)]" />
@@ -356,7 +356,7 @@ export const Dashboard: React.FC = () => {
       )}
 
       {yearEndReminder && (
-        <p className="text-sm text-amber-700 bg-amber-500/10 px-4 py-3 rounded-2xl">
+        <p className="text-sm bg-[var(--brand-subtle)] text-[var(--text-main)] border border-[var(--brand-ring)] px-4 py-3 rounded-2xl">
           Fiscal year {yearEndReminder.fiscalYearCode} has ended and is ready to close.{' '}
           <Link
             to={`/org/${currentOrg.slug}/settings?tab=financials`}
@@ -423,7 +423,7 @@ export const Dashboard: React.FC = () => {
             <span className="text-xs font-semibold text-[var(--text-muted)]">
               {personal ? 'Owed to you' : soleProprietor ? 'Money out' : 'Receivables (A/R)'}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center shadow-sm">
+            <div className="w-8 h-8 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-main)] flex items-center justify-center">
               <Receipt className="w-4 h-4" />
             </div>
           </div>
@@ -447,7 +447,7 @@ export const Dashboard: React.FC = () => {
           <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-sm hover:shadow-lg transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-[var(--text-muted)]">Overdue to collect</span>
-              <div className="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center shadow-sm">
+              <div className="w-8 h-8 rounded-xl bg-[var(--brand-subtle)] text-[var(--brand-primary)] flex items-center justify-center">
                 <AlertTriangle className="w-4 h-4" />
               </div>
             </div>
@@ -470,7 +470,7 @@ export const Dashboard: React.FC = () => {
           <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)] backdrop-blur-md shadow-sm hover:shadow-lg transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-[var(--text-muted)]">{soleProprietor ? 'Taken for personal use' : 'Cash & Bank Balances'}</span>
-              <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shadow-sm">
+              <div className="w-8 h-8 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-main)] flex items-center justify-center">
                 <Wallet className="w-4 h-4" />
               </div>
             </div>
@@ -503,7 +503,7 @@ export const Dashboard: React.FC = () => {
               <span className="text-xs font-semibold text-[var(--text-muted)]">
                 {personal ? 'You owe' : 'Bills to pay (A/P)'}
               </span>
-              <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shadow-sm">
+              <div className="w-8 h-8 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-main)] flex items-center justify-center">
                 <ShoppingCart className="w-4 h-4" />
               </div>
             </div>
@@ -528,7 +528,7 @@ export const Dashboard: React.FC = () => {
               <span className="text-xs font-semibold text-[var(--text-muted)]">
                 {personal ? 'Net worth (book value)' : soleProprietor && (kpis?.earnedIncomeYtd ?? 0) > 0 ? 'Work profit' : 'Total Assets'}
               </span>
-              <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center shadow-sm">
+              <div className="w-8 h-8 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-main)] flex items-center justify-center">
                 <BookOpen className="w-4 h-4" />
               </div>
             </div>
@@ -558,7 +558,7 @@ export const Dashboard: React.FC = () => {
         <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] shadow-md">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-amber-400" />
+              <Wallet className="w-4 h-4 text-[var(--brand-primary)]" />
               Cash &amp; bank
             </h2>
             <span className="text-sm font-bold text-[var(--text-main)]">
@@ -647,8 +647,8 @@ export const Dashboard: React.FC = () => {
                               item.type.includes('Sales')
                                 ? 'bg-[var(--brand-subtle)] text-[var(--brand-primary)]'
                                 : item.type.includes('Purchase')
-                                ? 'bg-blue-500/10 text-blue-400'
-                                : 'bg-amber-500/10 text-amber-400'
+                                ? 'bg-[var(--bg-subtle)] text-[var(--text-main)] border border-[var(--border-subtle)]'
+                                : 'bg-[var(--brand-subtle)] text-[var(--brand-primary)]'
                             }`}
                           >
                             {item.type}
@@ -720,7 +720,7 @@ export const Dashboard: React.FC = () => {
                 className="w-full min-h-[44px] flex items-center justify-between p-3 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] text-left text-xs font-semibold text-[var(--text-main)] transition-all shadow-sm active:scale-[0.98] cursor-pointer"
               >
                 <span className="flex items-center gap-2.5">
-                  <ShoppingCart className="w-4 h-4 text-amber-400 shrink-0" />
+                  <ShoppingCart className="w-4 h-4 text-[var(--brand-primary)] shrink-0" />
                   <span>Bills &amp; Purchases</span>
                 </span>
                 <span className="text-[10px] text-[var(--text-muted)] font-mono">→</span>
@@ -733,7 +733,7 @@ export const Dashboard: React.FC = () => {
                 className="w-full min-h-[44px] flex items-center justify-between p-3 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] text-left text-xs font-semibold text-[var(--text-main)] transition-all shadow-sm active:scale-[0.98] cursor-pointer"
               >
                 <span className="flex items-center gap-2.5">
-                  <Package className="w-4 h-4 text-blue-400 shrink-0" />
+                  <Package className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
                   <span>Products &amp; services</span>
                 </span>
                 <span className="text-[10px] text-[var(--text-muted)] font-mono">→</span>
@@ -746,7 +746,7 @@ export const Dashboard: React.FC = () => {
                 className="w-full min-h-[44px] flex items-center justify-between p-3 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] text-left text-xs font-semibold text-[var(--text-main)] transition-all shadow-sm active:scale-[0.98] cursor-pointer"
               >
                 <span className="flex items-center gap-2.5">
-                  <Coins className="w-4 h-4 text-blue-400 shrink-0" />
+                  <Coins className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
                   <span>General Ledger Accounts</span>
                 </span>
                 <span className="text-[10px] text-[var(--text-muted)] font-mono">→</span>
@@ -758,7 +758,7 @@ export const Dashboard: React.FC = () => {
               className="w-full min-h-[44px] flex items-center justify-between p-3 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] text-left text-xs font-semibold text-[var(--text-main)] transition-all shadow-sm active:scale-[0.98]"
             >
               <span className="flex items-center gap-2.5">
-                <Users className="w-4 h-4 text-purple-400 shrink-0" />
+                <Users className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
                 <span>Organization & Subscription Settings</span>
               </span>
               <span className="text-[var(--text-muted)] text-xs">→</span>
@@ -766,13 +766,13 @@ export const Dashboard: React.FC = () => {
           </div>
 
           {upcomingPayables.length > 0 && (
-            <div className="p-4 rounded-2xl bg-[var(--bg-surface)] backdrop-blur-md shadow-md space-y-3">
+            <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold text-[var(--text-main)] uppercase tracking-wider flex items-center gap-2">
-                  <Clock className="w-3.5 h-3.5 text-amber-400" />
+                  <Clock className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
                   <span>{personal ? 'Bills coming due' : 'Upcoming Payables (A/P)'}</span>
                 </h3>
-                <span className="text-xs font-mono font-semibold text-amber-400">
+                <span className="text-xs font-mono font-semibold text-[var(--brand-primary)]">
                   Total: {formatMetric(kpis?.totalPayables, payablesAvailable)}
                 </span>
               </div>
@@ -787,7 +787,7 @@ export const Dashboard: React.FC = () => {
                       <div className="font-semibold text-[var(--text-main)]">{item.vendorName}</div>
                       <div className="text-[10px] text-[var(--text-muted)]">Bill #{item.invoiceNo}</div>
                     </div>
-                    <div className="font-mono font-bold text-amber-400">
+                    <div className="font-mono font-bold text-[var(--brand-primary)]">
                       {formatMetric(item.remainingAmount, payablesAvailable)}
                     </div>
                   </Link>

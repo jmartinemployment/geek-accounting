@@ -35,7 +35,7 @@ export const BankCloseStatusCard: React.FC<BankCloseStatusCardProps> = ({ status
             <li key={bank.bankId}>
               <Link
                 to={`/org/${orgSlug}/banking/${bank.bankId}/reconcile`}
-                className="inline-flex h-7 items-center px-3 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 hover:bg-amber-500/25"
+                className="inline-flex h-7 items-center px-3 rounded-full text-xs font-semibold bg-[var(--brand-subtle)] text-[var(--text-main)] border border-[var(--brand-ring)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-text)] transition-colors"
               >
                 {bank.name}
               </Link>
