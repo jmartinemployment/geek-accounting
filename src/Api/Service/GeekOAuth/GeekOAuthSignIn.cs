@@ -55,8 +55,13 @@ public sealed record GeekOAuthOptions(Uri Issuer, string ClientId, string Client
     private static bool SecureOrLocal(Uri uri) => uri.Scheme == Uri.UriSchemeHttps || uri.IsLoopback;
 }
 
-/// <summary>The person GeekOAuth signed in. Email is how an AccountGo user is found.</summary>
-public sealed record GeekOAuthIdentity(string Subject, string Email, string? Name);
+/// <summary>The person GeekOAuth signed in. Email is how a user is matched or created.</summary>
+public sealed record GeekOAuthIdentity(
+    string Subject,
+    string Email,
+    string? Name,
+    string? GivenName = null,
+    string? FamilyName = null);
 
 /// <summary>
 /// One sign-in attempt: kept in a protected cookie between the redirect out and the callback.
@@ -204,8 +209,16 @@ public sealed class GeekOAuthSignIn
         var email = claims.TryGetValue("email", out var mail) ? mail as string : null;
         if (string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(email))
             throw new GeekOAuthException("no_email", "Your Geek @ Your Spot sign-in carries no email address.");
-        var name = claims.TryGetValue("name", out var n) ? n as string : null;
-        return new GeekOAuthIdentity(subject, email.Trim(), name);
+        var name = claims.TryGetValue("display_name", out var dn) && dn is string dnt && !string.IsNullOrWhiteSpace(dnt)
+            ? dnt.Trim()
+            : (claims.TryGetValue("name", out var n) ? n as string : null);
+        var givenName = claims.TryGetValue("given_name", out var gn) && gn is string gnt && !string.IsNullOrWhiteSpace(gnt)
+            ? gnt.Trim()
+            : null;
+        var familyName = claims.TryGetValue("family_name", out var fn) && fn is string fnt && !string.IsNullOrWhiteSpace(fnt)
+            ? fnt.Trim()
+            : null;
+        return new GeekOAuthIdentity(subject, email.Trim(), name, givenName, familyName);
     }
 
     private Task<TokenValidationResult> ValidateAsync(string idToken, OpenIdConnectConfiguration metadata, CancellationToken ct) =>

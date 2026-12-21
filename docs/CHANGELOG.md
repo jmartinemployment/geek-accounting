@@ -20,6 +20,7 @@ Changes collect under `[Unreleased]` as they ship to production and get a versio
 
 ### Added
 
+- First-time sign-ins through GeekOAuth now auto-create the user with their confirmed email and real name from the `profile` scope and grant read-only (`Auditor / Viewer`) access to the sample workspace (`CompanyId = 1`).
 - Optional one-click read-only demo sign-in (`ENABLE_DEMO_LOGIN=true`) via `/demo`, backed by a dedicated `Auditor / Viewer` demo account (`demo@geekatyourspot.com` by default, configurable via `DEMO_USER_EMAIL`) restricted strictly to the sample workspace (`CompanyId = 1`), with a 2-hour session expiry, rate limiting, and server-side blocking of all mutating requests.
 
 - Geek-POS, the Geek payments service, can be connected to a workspace the way Geek-Cater is, with its own narrower access. It posts each card or PayPal payment it takes: a receipt for the full amount into a clearing bank account for the provider (for example "PayPal clearing", made the first time), applied to the invoice when there is one, the provider's fee as a bank fee out of that account, and refunds. Posting the same payment or refund again changes nothing, and the clearing account reconciles against the provider's payouts.

@@ -8,7 +8,9 @@ using Api.Service.GeekOAuth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -103,8 +105,64 @@ namespace Api.Controllers
             }
 
             var user = await _userManager.FindByEmailAsync(identity.Email);
-            if (user == null || user.DeletedAt != null)
+            if (user == null)
+            {
+                // Auto-provision first-time GeekOAuth users with their verified email and real name,
+                // granting read-only Auditor / Viewer access on the sample workspace (CompanyId = 1).
+                var firstName = identity.GivenName;
+                var lastName = identity.FamilyName;
+                if (string.IsNullOrWhiteSpace(firstName) && !string.IsNullOrWhiteSpace(identity.Name)
+                    && !identity.Name.Contains('@', StringComparison.Ordinal))
+                {
+                    var parts = identity.Name.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+                    firstName = parts.Length > 0 ? parts[0] : null;
+                    lastName ??= parts.Length > 1 ? parts[1] : null;
+                }
+
+                user = new Api.Data.ApplicationUser
+                {
+                    UserName = identity.Email,
+                    Email = identity.Email,
+                    EmailConfirmed = true,
+                };
+                var created = await _userManager.CreateAsync(user);
+                if (!created.Succeeded)
+                    return await GeekFailure("account_creation_failed");
+
+                var domainUser = _securityService.GetUser(identity.Email);
+                if (domainUser == null)
+                {
+                    _adminService.SaveUser(new Core.Domain.Security.User
+                    {
+                        EmailAddress = identity.Email,
+                        UserName = identity.Email,
+                        Firstname = firstName ?? string.Empty,
+                        Lastname = lastName ?? string.Empty,
+                    });
+                }
+
+                if (await _apiDb.Companies.AnyAsync(c => c.Id == 1, ct)
+                    && !await _apiDb.CompanyMembers.AnyAsync(m => m.CompanyId == 1 && m.UserId == user.Id, ct))
+                {
+                    var member = new Core.Domain.CompanyMember
+                    {
+                        CompanyId = 1,
+                        UserId = user.Id,
+                        Role = Core.Domain.CompanyMemberRole.Member,
+                        Status = Core.Domain.CompanyMemberStatus.Active,
+                        JoinedAt = DateTime.UtcNow,
+                    };
+                    var viewerRole = await _apiDb.SecurityRoles.FirstOrDefaultAsync(r => r.Name == "Auditor / Viewer", ct);
+                    if (viewerRole != null)
+                        member.SecurityRoles.Add(new Core.Domain.CompanyMemberSecurityRole { SecurityRoleId = viewerRole.Id });
+                    _apiDb.CompanyMembers.Add(member);
+                    await _apiDb.SaveChangesAsync(ct);
+                }
+            }
+            else if (user.DeletedAt != null)
+            {
                 return await GeekFailure("account_not_found");
+            }
             if (!UserEligibility.IsEligible(user))
                 return await GeekFailure("account_unavailable", user.Id);
 
