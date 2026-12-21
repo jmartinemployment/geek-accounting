@@ -117,6 +117,7 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
   // Sign in with Geek @ Your Spot (GeekOAuth). The server answers whether it is configured; the button is a plain link
   // to /api/auth/geek/start, and a failed attempt comes back here with ?geek_error=.
   const [geekEnabled, setGeekEnabled] = useState<boolean>(false);
+  const [geekChecked, setGeekChecked] = useState<boolean>(false);
   const [demoEnabled, setDemoEnabled] = useState<boolean>(false);
   const [isStartingDemo, setIsStartingDemo] = useState<boolean>(false);
   const [showEmailFallback, setShowEmailFallback] = useState<boolean>(false);
@@ -124,8 +125,18 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
     let cancelled = false;
     fetch('/api/auth/geek/status', { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : { enabled: false }))
-      .then((data: { enabled?: boolean }) => { if (!cancelled) setGeekEnabled(data.enabled === true); })
-      .catch(() => { if (!cancelled) setGeekEnabled(false); });
+      .then((data: { enabled?: boolean }) => {
+        if (!cancelled) {
+          setGeekEnabled(data.enabled === true);
+          setGeekChecked(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setGeekEnabled(false);
+          setGeekChecked(true);
+        }
+      });
     fetch('/api/auth/demo/status', { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : { enabled: false }))
       .then((data: { enabled?: boolean }) => { if (!cancelled) setDemoEnabled(data.enabled === true); })
@@ -635,7 +646,7 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
             )}
             {mode === 'signin' ? (
               <p className="ag-auth-hint">
-                {geekEnabled && !showEmailFallback
+                {!showEmailFallback
                   ? 'Continue with your Geek @ Your Spot account.'
                   : 'We will email you a verification code.'}
               </p>
@@ -650,9 +661,21 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
               </div>
             )}
 
-            {mode === 'signin' && geekEnabled && (
+            {mode === 'signin' && geekChecked && !geekEnabled && !showEmailFallback && (
+              <div className="ag-auth-error" role="alert">
+                Geek @ Your Spot sign-in is unavailable right now.
+              </div>
+            )}
+
+            {mode === 'signin' && (
               <div className="ag-auth-geek">
-                <a href={geekStartHref} className="ag-auth-geek-button">Sign in with Geek @ Your Spot</a>
+                {geekEnabled ? (
+                  <a href={geekStartHref} className="ag-auth-geek-button">Sign in with Geek @ Your Spot</a>
+                ) : (
+                  <button type="button" disabled className="ag-auth-geek-button" style={{ opacity: 0.6, cursor: 'not-allowed' }}>
+                    Sign in with Geek @ Your Spot
+                  </button>
+                )}
                 {demoEnabled && (
                   <button
                     type="button"
@@ -673,21 +696,7 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
               </div>
             )}
 
-            {mode === 'signin' && !geekEnabled && demoEnabled && (
-              <div className="ag-auth-geek">
-                <button
-                  type="button"
-                  onClick={handleDemoSignIn}
-                  disabled={isStartingDemo}
-                  className="ag-auth-demo-button"
-                >
-                  {isStartingDemo ? 'Opening demo…' : 'Explore live demo'}
-                </button>
-                <p className="ag-auth-demo-note">Read-only sample company. No account needed.</p>
-              </div>
-            )}
-
-            {mode === 'signin' && (!geekEnabled || showEmailFallback) && googleConfig?.enabled && googleConfig.clientId && (
+            {mode === 'signin' && showEmailFallback && googleConfig?.enabled && googleConfig.clientId && (
               <div className="ag-auth-google">
               <GoogleSignInButton
                 clientId={googleConfig.clientId}
@@ -753,11 +762,11 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
               </div>
             )}
 
-            {mode === 'signin' && (!geekEnabled || showEmailFallback) && googleConfig?.enabled && (
+            {mode === 'signin' && showEmailFallback && googleConfig?.enabled && (
               <div className="ag-auth-divider" aria-hidden="true">or</div>
             )}
 
-            {mode === 'signin' && (!geekEnabled || showEmailFallback) && (
+            {mode === 'signin' && showEmailFallback && (
               <form onSubmit={handleSendCode}>
                 <div className="ag-auth-field">
                   <label htmlFor="email-input">Email</label>
