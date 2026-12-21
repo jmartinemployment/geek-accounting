@@ -1,9 +1,9 @@
-# Multi-stage build for AccountGo API (.NET 10)
+# Multi-stage build for Geek Accounting API (.NET 10)
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build-env
 WORKDIR /app
 
-# Copy Directory props/targets
-COPY Directory.Build.props Directory.Build.targets ./
+# Copy Directory props/targets (including central package versions)
+COPY Directory.Build.props Directory.Build.targets Directory.Packages.props ./
 
 # Copy project files for caching
 COPY src/Api/Api.csproj src/Api/
