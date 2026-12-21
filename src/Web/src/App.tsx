@@ -8,6 +8,7 @@ import Profile from './pages/Profile';
 import SelectOrg from './pages/SelectOrg';
 import CreateOrgPage from './pages/CreateOrg/CreateOrgPage';
 import Login from './pages/Login';
+import Demo from './pages/Demo';
 import CliAuthorize from './pages/CliAuthorize';
 import GeekCaterConnect from './pages/GeekCaterConnect';
 import Invitation from './pages/Invitation';
@@ -467,6 +468,10 @@ export const appRoutes: RouteObject[] = [
   {
     path: '/login',
     element: <Login />,
+  },
+  {
+    path: '/demo',
+    element: <Demo />,
   },
   {
     path: '/signup',
