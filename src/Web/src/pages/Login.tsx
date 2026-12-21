@@ -121,6 +121,16 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
   const [demoEnabled, setDemoEnabled] = useState<boolean>(false);
   const [isStartingDemo, setIsStartingDemo] = useState<boolean>(false);
   const [showEmailFallback, setShowEmailFallback] = useState<boolean>(false);
+  const geekErrorCode = new URLSearchParams(location.search).get('geek_error');
+  const shouldAutoRedirectToGeek =
+    mode === 'signin'
+    && step === 1
+    && !isAuthLoading
+    && !isAuthenticated
+    && !invitationToken
+    && !geekErrorCode
+    && !showEmailFallback
+    && geekEnabled;
   useEffect(() => {
     let cancelled = false;
     fetch('/api/auth/geek/status', { credentials: 'include' })
@@ -172,6 +182,11 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
     const returnTo = safeReturnPath(from?.pathname, from?.search || '');
     return returnTo ? `/api/auth/geek/start?returnTo=${encodeURIComponent(returnTo)}` : '/api/auth/geek/start';
   })();
+  useEffect(() => {
+    if (shouldAutoRedirectToGeek) {
+      window.location.replace(geekStartHref);
+    }
+  }, [shouldAutoRedirectToGeek, geekStartHref]);
   useEffect(() => {
     const code = new URLSearchParams(location.search).get('geek_error');
     if (code) {
@@ -620,6 +635,18 @@ export const Login: React.FC<LoginProps> = ({ initialMode, initialGoogleConfig }
     setErrorMessage(null);
     setErrorAction(null);
   };
+
+  if (shouldAutoRedirectToGeek) {
+    return (
+      <div className="ag-auth-page">
+        <img src="/geek-logo-white.svg" alt="Geek @ Your Spot" className="ag-auth-logo" width={124} height={51} />
+        <div className="ag-auth-card ag-auth-card-center" role="status" aria-live="polite" aria-busy="true">
+          <Loader2 aria-hidden="true" className="mx-auto mb-3 h-7 w-7 animate-spin" />
+          <p className="ag-auth-hint" style={{ marginBottom: 0 }}>Redirecting to sign in…</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="ag-auth-page">
